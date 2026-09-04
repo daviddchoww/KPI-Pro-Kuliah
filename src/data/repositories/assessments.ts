@@ -1,6 +1,6 @@
 import { useShallow } from 'zustand/react/shallow';
 import { logChange, logCreate } from '@/lib/audit';
-import { computeTotalScore, getRating } from '@/lib/scoring';
+import { averageScore, computeTotalScore, getRating } from '@/lib/scoring';
 import { useKpiStore } from '@/data/store';
 import type { CriteriaScore, KpiAssessment } from '@/data/types';
 
@@ -16,6 +16,13 @@ export function useAssessmentsByEmployee(employeeId: string | undefined): KpiAss
   return useKpiStore(
     useShallow((s) => (employeeId ? s.assessments.filter((a) => a.employeeId === employeeId) : [])),
   );
+}
+
+/** Rata-rata totalScore seluruh penilaian karyawan. `null` bila belum pernah dinilai. */
+export function useEmployeeAverageScore(employeeId: string | undefined): number | null {
+  const assessments = useAssessmentsByEmployee(employeeId);
+  if (assessments.length === 0) return null;
+  return averageScore(assessments.map((a) => a.totalScore));
 }
 
 export interface CreateAssessmentInput {
