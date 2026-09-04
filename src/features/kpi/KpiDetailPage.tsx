@@ -1,5 +1,6 @@
 import { ArrowLeft } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { AuditLogCard } from '@/components/common/AuditLogCard'
 import { Avatar } from '@/components/common/Avatar'
 import { DataCard } from '@/components/common/DataCard'
 import { EmptyState } from '@/components/common/EmptyState'
@@ -10,7 +11,7 @@ import { useAuditLogByEntity } from '@/data/repositories/auditLog'
 import { useCriteria } from '@/data/repositories/criteria'
 import { useEmployee } from '@/data/repositories/employees'
 import type { CriteriaScore } from '@/data/types'
-import { formatDate, formatScore } from '@/lib/format'
+import { formatScore } from '@/lib/format'
 
 export function KpiDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -185,22 +186,7 @@ export function KpiDetailPage() {
         </DataCard>
       )}
 
-      <DataCard title="Riwayat Perubahan" className="mt-6 max-h-72 overflow-y-auto">
-        {auditLog.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Belum ada riwayat perubahan.</p>
-        ) : (
-          <div className="space-y-3">
-            {auditLog.map((log) => (
-              <div key={log.id} className="text-sm">
-                <p className="text-foreground">Perubahan: {log.fieldDiubah}</p>
-                <p className="text-xs text-muted-foreground">
-                  {log.userEmail} · {formatDate(log.waktu.slice(0, 10))}
-                </p>
-              </div>
-            ))}
-          </div>
-        )}
-      </DataCard>
+      <AuditLogCard auditLog={auditLog} className="mt-6" />
     </>
   )
 }

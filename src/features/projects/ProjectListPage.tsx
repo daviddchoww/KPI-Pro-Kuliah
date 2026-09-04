@@ -1,10 +1,74 @@
+import { FolderKanban, Plus } from 'lucide-react'
+import { useState } from 'react'
+import { EmptyState } from '@/components/common/EmptyState'
+import { SearchInput } from '@/components/common/SearchInput'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { PROJECT_STATUSES } from '@/constants/statuses'
+import { useProjects } from '@/data/repositories/projects'
+import type { ProjectStatus } from '@/data/types'
+import { ProjectCard } from '@/features/projects/ProjectCard'
+import { ProjectFormDialog } from '@/features/projects/ProjectFormDialog'
+
+type StatusFilter = 'All' | ProjectStatus
 
 export function ProjectListPage() {
+  const projects = useProjects()
+  const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('All')
+  const [formOpen, setFormOpen] = useState(false)
+
+  const query = search.trim().toLowerCase()
+  const filtered = projects.filter((p) => {
+    const matchesQuery =
+      p.nama.toLowerCase().includes(query) || p.deskripsi.toLowerCase().includes(query)
+    const matchesStatus = statusFilter === 'All' || p.status === statusFilter
+    return matchesQuery && matchesStatus
+  })
+
   return (
     <>
-      <PageHeader title="Projects" subtitle="Kelola semua project dan tahapannya" />
-      <p className="text-sm text-muted-foreground">Konten daftar project akan dibuat di Fase 6.</p>
+      <PageHeader
+        title="Projects"
+        subtitle="Kelola semua project dan tahapannya"
+        action={
+          <button
+            type="button"
+            onClick={() => setFormOpen(true)}
+            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+          >
+            <Plus className="size-4" />
+            Tambah Project
+          </button>
+        }
+      />
+
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <SearchInput value={search} onChange={setSearch} placeholder="Cari project..." className="max-w-md" />
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
+          className="rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+        >
+          <option value="All">All</option>
+          {PROJECT_STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {filtered.length === 0 ? (
+        <EmptyState icon={FolderKanban} title="Tidak ada project yang cocok." />
+      ) : (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {filtered.map((project) => (
+            <ProjectCard key={project.id} project={project} />
+          ))}
+        </div>
+      )}
+
+      <ProjectFormDialog open={formOpen} onOpenChange={setFormOpen} project={null} />
     </>
   )
 }

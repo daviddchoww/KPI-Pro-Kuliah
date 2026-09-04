@@ -10,6 +10,11 @@ export function formatDate(value: string | null | undefined): string {
   return format(parseISO(value), 'dd/MM/yyyy', { locale: id });
 }
 
+export function formatDateTime(value: string | null | undefined): string {
+  if (!value) return '-';
+  return format(parseISO(value), 'dd/MM/yyyy HH:mm', { locale: id });
+}
+
 export function formatPercent(value: number): string {
   return `${Math.round(value)}%`;
 }
