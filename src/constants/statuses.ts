@@ -14,6 +14,6 @@ export const PHASE_STATUSES: PhaseStatus[] = ['Not Started', 'In Progress', 'Don
 export const ROLES: Role[] = ['employee', 'manager'];
 
 export const ROLE_LABELS: Record<Role, string> = {
-  employee: 'employee',
-  manager: 'manager',
+  employee: 'Employee',
+  manager: 'Manager',
 };
