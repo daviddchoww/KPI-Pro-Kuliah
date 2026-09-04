@@ -1,0 +1,65 @@
+import { logChange, logCreate } from '@/lib/audit';
+import { computeTotalScore, getRating } from '@/lib/scoring';
+import { useKpiStore } from '@/data/store';
+import type { CriteriaScore, KpiAssessment } from '@/data/types';
+
+export function useAssessments(): KpiAssessment[] {
+  return useKpiStore((s) => s.assessments);
+}
+
+export function useAssessment(id: string | undefined): KpiAssessment | undefined {
+  return useKpiStore((s) => (id ? s.assessments.find((a) => a.id === id) : undefined));
+}
+
+export function useAssessmentsByEmployee(employeeId: string | undefined): KpiAssessment[] {
+  return useKpiStore((s) =>
+    employeeId ? s.assessments.filter((a) => a.employeeId === employeeId) : [],
+  );
+}
+
+export interface CreateAssessmentInput {
+  employeeId: string;
+  penilaiId: string;
+  periode: string;
+  projectId: string | null;
+  scores: CriteriaScore[];
+  strength: string;
+  weakness: string;
+  recommendation: string;
+}
+
+export function createAssessment(input: CreateAssessmentInput): KpiAssessment {
+  const totalScore = computeTotalScore(input.scores);
+  const assessment: KpiAssessment = {
+    ...input,
+    id: crypto.randomUUID(),
+    totalScore,
+    rating: getRating(totalScore),
+    createdAt: new Date().toISOString(),
+  };
+
+  useKpiStore.setState((s) => ({
+    assessments: [...s.assessments, assessment],
+    auditLog: [...s.auditLog, logCreate('KpiAssessment', assessment.id, 'Penilaian dibuat')],
+  }));
+  return assessment;
+}
+
+export type UpdateAssessmentInput = Partial<
+  Omit<KpiAssessment, 'id' | 'createdAt' | 'totalScore' | 'rating'>
+>;
+
+export function updateAssessment(id: string, patch: UpdateAssessmentInput): void {
+  const before = useKpiStore.getState().assessments.find((a) => a.id === id);
+  if (!before) return;
+
+  const merged = { ...before, ...patch };
+  const totalScore = computeTotalScore(merged.scores);
+  const after: KpiAssessment = { ...merged, totalScore, rating: getRating(totalScore) };
+  const changes = logChange('KpiAssessment', id, before, after);
+
+  useKpiStore.setState((s) => ({
+    assessments: s.assessments.map((a) => (a.id === id ? after : a)),
+    auditLog: [...s.auditLog, ...changes],
+  }));
+}

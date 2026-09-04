@@ -1,0 +1,114 @@
+export type Role = 'employee' | 'manager';
+
+export type ProjectStatus =
+  | 'Planning' | 'Ongoing' | 'Review'
+  | 'Revision' | 'Completed' | 'Delayed';
+
+export type PhaseStatus = 'Not Started' | 'In Progress' | 'Done';
+
+export type CriteriaType = 'hardskill' | 'softskill';
+
+export type Rating = 'Top Performer' | 'Average' | 'Need Improvement';
+
+export type ExpenseCategory =
+  | 'SDM' | 'Infrastruktur' | 'Lisensi'
+  | 'Marketing' | 'Operasional' | 'Lainnya';
+
+export interface Employee {
+  id: string;
+  nama: string;
+  email: string;
+  posisi: string;          // jabatan, mis. "Frontend Developer"
+  departemen: string;      // mis. "Engineering"
+  role: Role;
+  tanggalBergabung: string;  // YYYY-MM-DD
+}
+
+export interface Project {
+  id: string;
+  nama: string;
+  deskripsi: string;
+  status: ProjectStatus;
+  managerId: string | null;      // -> Employee.id (role manager)
+  tanggalMulai: string | null;
+  tanggalSelesai: string | null;
+  deadline: string | null;
+  budget: number;                // Rupiah
+  budgetTerpakai: number;        // Rupiah, diturunkan dari total Expense
+  qualityScore: number;          // 0-100
+  teamPerformance: number;       // 0-100
+  issueHandling: number;         // 0-100
+  completionRate: number;        // 0-100 (persen)
+  memberIds: string[];           // -> Employee.id[]
+  createdAt: string;             // ISO datetime
+}
+
+export interface ProjectPhase {
+  id: string;
+  projectId: string;
+  nama: string;                  // mis. "Front End", "A", "B"
+  bobot: number;                 // persen, default 25
+  picId: string | null;          // -> Employee.id
+  deadline: string | null;
+  status: PhaseStatus;           // default 'Not Started'
+  progress: number;              // 0-100, default 0
+}
+
+export interface Expense {
+  id: string;
+  projectId: string;
+  tanggal: string;               // YYYY-MM-DD
+  nominal: number;               // Rupiah, positif; ditampilkan negatif merah
+  kategori: ExpenseCategory;     // default 'Lainnya'
+  dilaporkanOleh: string;        // nama atau email bebas
+  keterangan: string;            // "Digunakan untuk apa?"
+}
+
+export interface Contribution {
+  id: string;
+  projectId: string;
+  employeeId: string;
+  persentase: number;            // 0-100
+}
+
+export interface KpiCriteria {
+  id: string;
+  nama: string;
+  deskripsi: string;             // pertanyaan panduan
+  tipe: CriteriaType;
+  skorMaks: 100;
+  aktif: boolean;
+  urutan: number;
+}
+
+export interface CriteriaScore {
+  criteriaId: string;
+  nilai: number;                 // 0-100
+  catatan: string;
+}
+
+export interface KpiAssessment {
+  id: string;
+  employeeId: string;
+  penilaiId: string;             // -> Employee.id (manager)
+  periode: string;               // teks bebas, mis. "Q1 2025"
+  projectId: string | null;      // opsional
+  scores: CriteriaScore[];
+  totalScore: number;            // dihitung, dibulatkan 1 desimal
+  rating: Rating;                // diturunkan dari totalScore
+  strength: string;
+  weakness: string;
+  recommendation: string;
+  createdAt: string;             // ISO datetime
+}
+
+export interface AuditLog {
+  id: string;
+  entitas: 'Project' | 'Employee' | 'KpiAssessment' | 'ProjectPhase' | 'KpiCriteria' | 'Expense';
+  entitasId: string;
+  userEmail: string;
+  waktu: string;                 // ISO datetime
+  fieldDiubah: string;           // mis. "member_ids", "manager_id", atau "Penilaian dibuat"
+  nilaiLama: string | null;
+  nilaiBaru: string | null;
+}
