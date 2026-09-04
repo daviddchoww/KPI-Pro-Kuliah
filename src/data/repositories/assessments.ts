@@ -1,3 +1,4 @@
+import { useShallow } from 'zustand/react/shallow';
 import { logChange, logCreate } from '@/lib/audit';
 import { computeTotalScore, getRating } from '@/lib/scoring';
 import { useKpiStore } from '@/data/store';
@@ -12,8 +13,8 @@ export function useAssessment(id: string | undefined): KpiAssessment | undefined
 }
 
 export function useAssessmentsByEmployee(employeeId: string | undefined): KpiAssessment[] {
-  return useKpiStore((s) =>
-    employeeId ? s.assessments.filter((a) => a.employeeId === employeeId) : [],
+  return useKpiStore(
+    useShallow((s) => (employeeId ? s.assessments.filter((a) => a.employeeId === employeeId) : [])),
   );
 }
 

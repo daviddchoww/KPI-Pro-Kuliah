@@ -1,9 +1,12 @@
+import { useShallow } from 'zustand/react/shallow';
 import { logChange, logCreate, logDelete } from '@/lib/audit';
 import { useKpiStore } from '@/data/store';
 import type { ProjectPhase } from '@/data/types';
 
 export function usePhasesByProject(projectId: string | undefined): ProjectPhase[] {
-  return useKpiStore((s) => (projectId ? s.phases.filter((p) => p.projectId === projectId) : []));
+  return useKpiStore(
+    useShallow((s) => (projectId ? s.phases.filter((p) => p.projectId === projectId) : [])),
+  );
 }
 
 export function createPhase(

@@ -1,10 +1,11 @@
+import { useShallow } from 'zustand/react/shallow';
 import { logChange, logCreate } from '@/lib/audit';
 import { useKpiStore } from '@/data/store';
 import type { Contribution } from '@/data/types';
 
 export function useContributionsByProject(projectId: string | undefined): Contribution[] {
-  return useKpiStore((s) =>
-    projectId ? s.contributions.filter((c) => c.projectId === projectId) : [],
+  return useKpiStore(
+    useShallow((s) => (projectId ? s.contributions.filter((c) => c.projectId === projectId) : [])),
   );
 }
 

@@ -1,16 +1,19 @@
+import { useShallow } from 'zustand/react/shallow';
 import { logChange, logCreate, logDelete } from '@/lib/audit';
 import { useKpiStore } from '@/data/store';
 import type { CriteriaType, KpiCriteria } from '@/data/types';
 
 export function useCriteria(): KpiCriteria[] {
-  return useKpiStore((s) => [...s.criteria].sort((a, b) => a.urutan - b.urutan));
+  return useKpiStore(useShallow((s) => [...s.criteria].sort((a, b) => a.urutan - b.urutan)));
 }
 
 export function useActiveCriteria(tipe?: CriteriaType): KpiCriteria[] {
-  return useKpiStore((s) =>
-    s.criteria
-      .filter((c) => c.aktif && (tipe ? c.tipe === tipe : true))
-      .sort((a, b) => a.urutan - b.urutan),
+  return useKpiStore(
+    useShallow((s) =>
+      s.criteria
+        .filter((c) => c.aktif && (tipe ? c.tipe === tipe : true))
+        .sort((a, b) => a.urutan - b.urutan),
+    ),
   );
 }
 
