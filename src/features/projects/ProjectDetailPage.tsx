@@ -4,7 +4,6 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { AuditLogCard } from '@/components/common/AuditLogCard'
 import { DataCard } from '@/components/common/DataCard'
 import { EmptyState } from '@/components/common/EmptyState'
-import { ProgressBar } from '@/components/common/ProgressBar'
 import { StatCard } from '@/components/common/StatCard'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import { useAuditLogByEntity } from '@/data/repositories/auditLog'
@@ -56,22 +55,30 @@ export function ProjectDetailPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div>
-          <StatCard label="Quality Score" value={project.qualityScore} icon={Star} />
-          <ProgressBar value={project.qualityScore} className="mt-2" />
-        </div>
-        <div>
-          <StatCard label="Team Performance" value={project.teamPerformance} icon={Users} />
-          <ProgressBar value={project.teamPerformance} className="mt-2" />
-        </div>
-        <div>
-          <StatCard label="Issue Handling" value={project.issueHandling} icon={Zap} />
-          <ProgressBar value={project.issueHandling} className="mt-2" />
-        </div>
-        <div>
-          <StatCard label="Completion Rate" value={`${project.completionRate}%`} icon={CheckCircle} />
-          <ProgressBar value={project.completionRate} className="mt-2" />
-        </div>
+        <StatCard
+          label="Quality Score"
+          value={project.qualityScore}
+          icon={Star}
+          progress={project.qualityScore}
+        />
+        <StatCard
+          label="Team Performance"
+          value={project.teamPerformance}
+          icon={Users}
+          progress={project.teamPerformance}
+        />
+        <StatCard
+          label="Issue Handling"
+          value={project.issueHandling}
+          icon={Zap}
+          progress={project.issueHandling}
+        />
+        <StatCard
+          label="Completion Rate"
+          value={`${project.completionRate}%`}
+          icon={CheckCircle}
+          progress={project.completionRate}
+        />
       </div>
 
       <div className="mt-6">

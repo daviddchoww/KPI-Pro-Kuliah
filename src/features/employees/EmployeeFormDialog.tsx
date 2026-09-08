@@ -111,7 +111,7 @@ export function EmployeeFormDialog({ open, onOpenChange, employee }: EmployeeFor
           {errors.email && <p className="mt-1 text-xs text-destructive">{errors.email.message}</p>}
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label htmlFor="employee-posisi" className="text-sm font-medium text-foreground">
               Jabatan/Posisi
@@ -134,7 +134,7 @@ export function EmployeeFormDialog({ open, onOpenChange, employee }: EmployeeFor
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label htmlFor="employee-role" className="text-sm font-medium text-foreground">
               Role

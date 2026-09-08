@@ -23,7 +23,13 @@ const navItems = [
   { label: 'Kriteria KPI', to: '/kriteria', icon: Star },
 ]
 
-export function Sidebar() {
+interface SidebarProps {
+  /** Status drawer versi mobile; di md ke atas nilainya diabaikan. */
+  mobileOpen: boolean
+  onNavigate: () => void
+}
+
+export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(() => {
     return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true'
   })
@@ -32,16 +38,21 @@ export function Sidebar() {
     localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(collapsed))
   }, [collapsed])
 
+  // Di bawah breakpoint md, sidebar jadi drawer melayang: kalau tetap statis
+  // selebar 16rem, layar 375px cuma menyisakan ~7rem untuk konten. Drawer
+  // selalu tampil lebar penuh (tidak ikut mode ciut) supaya labelnya terbaca.
   return (
     <aside
       className={cn(
-        'flex h-screen flex-col bg-sidebar text-sidebar-foreground transition-[width] duration-200',
-        collapsed ? 'w-16' : 'w-64',
+        'fixed inset-y-0 left-0 z-50 flex h-screen w-64 flex-col bg-sidebar text-sidebar-foreground',
+        'transition-transform duration-200 md:static md:z-auto md:translate-x-0 md:transition-[width]',
+        mobileOpen ? 'translate-x-0' : '-translate-x-full',
+        collapsed ? 'md:w-16' : 'md:w-64',
       )}
     >
       <div className="flex h-16 items-center gap-2 px-4">
         <BarChart3 className="size-6 shrink-0 text-primary" />
-        {!collapsed && <span className="text-lg font-bold">KPI Pro</span>}
+        <span className={cn('text-lg font-bold', collapsed && 'md:hidden')}>KPI Pro</span>
       </div>
 
       <nav className="flex flex-1 flex-col gap-1 px-2">
@@ -49,6 +60,7 @@ export function Sidebar() {
           <NavLink
             key={item.to}
             to={item.to}
+            onClick={onNavigate}
             title={collapsed ? item.label : undefined}
             className={({ isActive }) =>
               cn(
@@ -58,12 +70,13 @@ export function Sidebar() {
             }
           >
             <item.icon className="size-5 shrink-0" />
-            {!collapsed && <span>{item.label}</span>}
+            <span className={cn(collapsed && 'md:hidden')}>{item.label}</span>
           </NavLink>
         ))}
       </nav>
 
-      <div className="border-t border-white/10 p-2">
+      {/* Tombol ciutkan hanya relevan untuk sidebar statis di desktop. */}
+      <div className="hidden border-t border-white/10 p-2 md:block">
         <button
           type="button"
           onClick={() => setCollapsed((prev) => !prev)}

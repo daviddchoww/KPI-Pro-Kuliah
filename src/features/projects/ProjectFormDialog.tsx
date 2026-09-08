@@ -164,7 +164,7 @@ export function ProjectFormDialog({ open, onOpenChange, project }: ProjectFormDi
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label htmlFor="project-status" className="text-sm font-medium text-foreground">
               Status
@@ -200,7 +200,7 @@ export function ProjectFormDialog({ open, onOpenChange, project }: ProjectFormDi
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div>
             <label htmlFor="project-mulai" className="text-sm font-medium text-foreground">
               Tanggal Mulai

@@ -1,5 +1,8 @@
+import { useEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout } from '@/components/layout/AppLayout'
+import { loadInitialData } from '@/data/bootstrap'
+import { useKpiStore } from '@/data/store'
 import { CriteriaPage } from '@/features/criteria/CriteriaPage'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
 import { EmployeeDetailPage } from '@/features/employees/EmployeeDetailPage'
@@ -13,6 +16,36 @@ import { ProjectListPage } from '@/features/projects/ProjectListPage'
 import { RankingPage } from '@/features/ranking/RankingPage'
 
 function App() {
+  const hydrated = useKpiStore((s) => s.hydrated)
+
+  useEffect(() => {
+    const store = useKpiStore.getState()
+    const {
+      employees, projects, phases, expenses,
+      contributions, criteria, assessments, auditLog,
+    } = store
+
+    void loadInitialData({
+      employees, projects, phases, expenses,
+      contributions, criteria, assessments, auditLog,
+    }).then((result) => {
+      const { hydrate, markHydrated, setSyncStatus } = useKpiStore.getState()
+      // data === null berarti Supabase tidak terjangkau: pertahankan salinan
+      // localStorage yang sudah direhidrasi, jangan timpa dengan apa pun.
+      if (result.data) hydrate(result.data)
+      else markHydrated()
+      setSyncStatus(result.status, result.message)
+    })
+  }, [])
+
+  if (!hydrated) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">
+        Memuat data...
+      </div>
+    )
+  }
+
   return (
     <Routes>
       <Route element={<AppLayout />}>

@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { ProgressBar } from '@/components/common/ProgressBar';
 import { cn } from '@/lib/cn';
 
 interface StatCardProps {
@@ -8,9 +9,18 @@ interface StatCardProps {
   subtitle?: string;
   icon: LucideIcon;
   iconClassName?: string;
+  /** Bila diisi (0-100), progress bar dirender di dalam kartu. */
+  progress?: number;
 }
 
-export function StatCard({ label, value, subtitle, icon: Icon, iconClassName }: StatCardProps) {
+export function StatCard({
+  label,
+  value,
+  subtitle,
+  icon: Icon,
+  iconClassName,
+  progress,
+}: StatCardProps) {
   return (
     <div className="rounded-xl border border-border bg-surface p-5">
       <div className="flex items-start justify-between gap-3">
@@ -30,6 +40,7 @@ export function StatCard({ label, value, subtitle, icon: Icon, iconClassName }: 
           <Icon className="size-5" />
         </div>
       </div>
+      {progress !== undefined && <ProgressBar value={progress} className="mt-4" />}
     </div>
   );
 }

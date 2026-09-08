@@ -1,7 +1,9 @@
 import { useShallow } from 'zustand/react/shallow';
-import { logChange, logCreate } from '@/lib/audit';
+import { logChange, logCreate, syncAuditLog } from '@/lib/audit';
 import { averageScore, computeTotalScore, getRating } from '@/lib/scoring';
+import { syncInsert, syncUpdate } from '@/lib/supabaseSync';
 import { useKpiStore } from '@/data/store';
+import { assessmentToRow } from '@/data/supabaseMappers';
 import type { CriteriaScore, KpiAssessment } from '@/data/types';
 
 export function useAssessments(): KpiAssessment[] {
@@ -45,11 +47,14 @@ export function createAssessment(input: CreateAssessmentInput): KpiAssessment {
     rating: getRating(totalScore),
     createdAt: new Date().toISOString(),
   };
+  const entry = logCreate('KpiAssessment', assessment.id, 'Penilaian dibuat');
 
   useKpiStore.setState((s) => ({
     assessments: [...s.assessments, assessment],
-    auditLog: [...s.auditLog, logCreate('KpiAssessment', assessment.id, 'Penilaian dibuat')],
+    auditLog: [...s.auditLog, entry],
   }));
+  syncInsert('kpi_assessments', assessmentToRow(assessment));
+  syncAuditLog([entry]);
   return assessment;
 }
 
@@ -70,4 +75,6 @@ export function updateAssessment(id: string, patch: UpdateAssessmentInput): void
     assessments: s.assessments.map((a) => (a.id === id ? after : a)),
     auditLog: [...s.auditLog, ...changes],
   }));
+  syncUpdate('kpi_assessments', id, assessmentToRow(after));
+  syncAuditLog(changes);
 }

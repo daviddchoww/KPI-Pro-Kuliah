@@ -1,5 +1,7 @@
 import { CURRENT_USER_EMAIL } from '@/constants/currentUser';
+import { auditLogToRow } from '@/data/supabaseMappers';
 import type { AuditLog } from '@/data/types';
+import { syncInsert } from '@/lib/supabaseSync';
 
 type Entitas = AuditLog['entitas'];
 
@@ -65,4 +67,10 @@ export function logCreate(entitas: Entitas, entitasId: string, label: string): A
 
 export function logDelete(entitas: Entitas, entitasId: string, label: string): AuditLog {
   return createEntry(entitas, entitasId, label, null, null);
+}
+
+/** Kirim entri audit log ke Supabase di belakang layar (fire-and-forget). */
+export function syncAuditLog(entries: AuditLog[]): void {
+  if (entries.length === 0) return;
+  syncInsert('audit_log', entries.map(auditLogToRow));
 }

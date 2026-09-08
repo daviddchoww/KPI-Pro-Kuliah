@@ -148,7 +148,7 @@ export function PhasesCard({ project }: PhasesCardProps) {
             {errors.nama && <p className="mt-1 text-xs text-destructive">{errors.nama.message}</p>}
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label htmlFor="phase-status" className="text-sm font-medium text-foreground">
                 Status
@@ -184,7 +184,7 @@ export function PhasesCard({ project }: PhasesCardProps) {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
               <label htmlFor="phase-bobot" className="text-sm font-medium text-foreground">
                 Bobot (%)

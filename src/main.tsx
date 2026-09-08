@@ -6,7 +6,9 @@ import App from './App.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
+    {/* Opt-in dini ke perilaku React Router v7; sekalian menghilangkan dua
+        future-flag warning yang selama ini memenuhi console. */}
+    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <App />
     </BrowserRouter>
   </StrictMode>,
