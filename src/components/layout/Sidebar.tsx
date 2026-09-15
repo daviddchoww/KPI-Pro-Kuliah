@@ -4,12 +4,15 @@ import {
   ChevronRight,
   FolderKanban,
   LayoutGrid,
+  RotateCcw,
   Star,
   Trophy,
   Users,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
+import { resetAllData } from '@/data/bootstrap'
 import { cn } from '@/lib/cn'
 
 const SIDEBAR_COLLAPSED_KEY = 'kpi-pro:sidebar-collapsed'
@@ -30,13 +33,26 @@ interface SidebarProps {
 }
 
 export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
+  const navigate = useNavigate()
   const [collapsed, setCollapsed] = useState(() => {
     return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true'
   })
+  const [confirmResetOpen, setConfirmResetOpen] = useState(false)
+  const [resetting, setResetting] = useState(false)
 
   useEffect(() => {
     localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(collapsed))
   }, [collapsed])
+
+  async function handleReset() {
+    setResetting(true)
+    onNavigate()
+    // Halaman detail (mis. /karyawan/:id) bisa merujuk id yang tidak ada lagi
+    // setelah reset; pindah ke Dashboard dulu supaya tidak nyasar ke 404.
+    navigate('/dashboard')
+    await resetAllData()
+    setResetting(false)
+  }
 
   // Di bawah breakpoint md, sidebar jadi drawer melayang: kalau tetap statis
   // selebar 16rem, layar 375px cuma menyisakan ~7rem untuk konten. Drawer
@@ -75,6 +91,21 @@ export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
         ))}
       </nav>
 
+      <div className="border-t border-white/10 p-2">
+        <button
+          type="button"
+          onClick={() => setConfirmResetOpen(true)}
+          disabled={resetting}
+          title={collapsed ? 'Reset ke Data Awal' : undefined}
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground/80 transition-colors hover:bg-white/10 hover:text-sidebar-foreground disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <RotateCcw className={cn('size-5 shrink-0', resetting && 'animate-spin')} />
+          <span className={cn(collapsed && 'md:hidden')}>
+            {resetting ? 'Mereset…' : 'Reset ke Data Awal'}
+          </span>
+        </button>
+      </div>
+
       {/* Tombol ciutkan hanya relevan untuk sidebar statis di desktop. */}
       <div className="hidden border-t border-white/10 p-2 md:block">
         <button
@@ -87,6 +118,16 @@ export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
           {!collapsed && <span>Ciutkan</span>}
         </button>
       </div>
+
+      <ConfirmDialog
+        open={confirmResetOpen}
+        onOpenChange={setConfirmResetOpen}
+        title="Reset ke Data Awal?"
+        description="Semua project, karyawan, penilaian KPI, dan riwayat perubahan yang pernah ditambahkan akan dihapus dan dikembalikan ke data contoh awal. Tindakan ini tidak bisa dibatalkan."
+        confirmLabel="Ya, Reset"
+        destructive
+        onConfirm={handleReset}
+      />
     </aside>
   )
 }

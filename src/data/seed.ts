@@ -358,7 +358,7 @@ function buildAssessments(criteria: KpiCriteria[]): KpiAssessment[] {
 function buildAuditLog(): AuditLog[] {
   return [
     {
-      id: 'g1111111-1111-4111-8111-111111111111',
+      id: '01111111-1111-4111-8111-111111111111',
       entitas: 'Project',
       entitasId: SEED_PROJECT_IDS.ecommerce,
       userEmail: 'dewi@company.com',
@@ -368,7 +368,7 @@ function buildAuditLog(): AuditLog[] {
       nilaiBaru: 'Dewi Kusuma',
     },
     {
-      id: 'g2222222-2222-4222-8222-222222222222',
+      id: '02222222-2222-4222-8222-222222222222',
       entitas: 'Project',
       entitasId: SEED_PROJECT_IDS.ecommerce,
       userEmail: 'dewi@company.com',

@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { seedData, type SeedData } from '@/data/seed'
+import type { SyncQueueItem } from '@/lib/supabaseSync'
 
 /**
  * - `online`  : data berhasil dibaca dari Supabase, tulisan ikut tersimpan ke sana.
@@ -14,9 +15,13 @@ export interface KpiProState extends SeedData {
   hydrated: boolean
   syncStatus: SyncStatus
   syncMessage: string | null
+  /** Operasi tulis yang gagal terkirim ke Supabase, menunggu dicoba ulang. */
+  syncQueue: SyncQueueItem[]
   hydrate: (data: SeedData) => void
   markHydrated: () => void
   setSyncStatus: (status: SyncStatus, message?: string | null) => void
+  enqueueSyncOp: (item: SyncQueueItem) => void
+  dequeueSyncOp: (id: string) => void
   resetToSeed: () => void
 }
 
@@ -38,15 +43,20 @@ export const useKpiStore = create<KpiProState>()(
       hydrated: false,
       syncStatus: 'online',
       syncMessage: null,
+      syncQueue: [],
       hydrate: (data) => set({ ...data, hydrated: true }),
       markHydrated: () => set({ hydrated: true }),
       setSyncStatus: (syncStatus, syncMessage = null) => set({ syncStatus, syncMessage }),
-      resetToSeed: () => set(seedData()),
+      enqueueSyncOp: (item) => set((s) => ({ syncQueue: [...s.syncQueue, item] })),
+      dequeueSyncOp: (id) => set((s) => ({ syncQueue: s.syncQueue.filter((i) => i.id !== id) })),
+      // Antrean sinkron lama merujuk ke baris yang sudah tidak ada lagi
+      // setelah reset, jadi dibuang bersamaan.
+      resetToSeed: () => set({ ...seedData(), syncQueue: [] }),
     }),
     {
       name: 'kpi-pro-store',
       version: 1,
-      partialize: (state): SeedData => ({
+      partialize: (state): SeedData & { syncQueue: SyncQueueItem[] } => ({
         employees: state.employees,
         projects: state.projects,
         phases: state.phases,
@@ -55,6 +65,9 @@ export const useKpiStore = create<KpiProState>()(
         criteria: state.criteria,
         assessments: state.assessments,
         auditLog: state.auditLog,
+        // Antrean gagal-kirim wajib ikut persist: kalau tidak, menutup tab
+        // sebelum sempat retry membuat perubahan itu hilang tanpa jejak.
+        syncQueue: state.syncQueue,
       }),
     },
   ),

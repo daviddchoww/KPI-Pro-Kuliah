@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { loadInitialData } from '@/data/bootstrap'
 import { useKpiStore } from '@/data/store'
+import { retryPendingSync } from '@/lib/supabaseSync'
 import { CriteriaPage } from '@/features/criteria/CriteriaPage'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
 import { EmployeeDetailPage } from '@/features/employees/EmployeeDetailPage'
@@ -29,12 +30,18 @@ function App() {
       employees, projects, phases, expenses,
       contributions, criteria, assessments, auditLog,
     }).then((result) => {
-      const { hydrate, markHydrated, setSyncStatus } = useKpiStore.getState()
-      // data === null berarti Supabase tidak terjangkau: pertahankan salinan
-      // localStorage yang sudah direhidrasi, jangan timpa dengan apa pun.
-      if (result.data) hydrate(result.data)
+      const { hydrate, markHydrated, setSyncStatus, syncQueue } = useKpiStore.getState()
+      // Ada perubahan dari sesi sebelumnya yang belum sempat terkirim: JANGAN
+      // ditimpa snapshot remote (yang belum memuat perubahan itu). Pertahankan
+      // salinan lokal dan coba kirim dulu antreannya di bawah.
+      const hasPending = syncQueue.length > 0
+      if (result.data && !hasPending) hydrate(result.data)
       else markHydrated()
       setSyncStatus(result.status, result.message)
+
+      if (result.status === 'online' && hasPending) {
+        void retryPendingSync()
+      }
     })
   }, [])
 

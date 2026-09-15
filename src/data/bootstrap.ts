@@ -1,3 +1,4 @@
+import { useKpiStore } from '@/data/store'
 import { supabase } from '@/lib/supabaseClient'
 import { toErrorMessage } from '@/lib/supabaseError'
 import { seedData, type SeedData } from '@/data/seed'
@@ -132,4 +133,49 @@ export function loadInitialData(localData: SeedData): Promise<BootstrapResult> {
     loadPromise = run(localData)
   }
   return loadPromise
+}
+
+// Urutan hapus adalah kebalikan dari `uploadAll`: anak sebelum induk, supaya
+// tidak melanggar foreign key terlepas dari aturan ON DELETE tiap tabel.
+const TABLES_CHILD_FIRST = [
+  'audit_log',
+  'kpi_assessments',
+  'contributions',
+  'expenses',
+  'project_phases',
+  'projects',
+  'kpi_criteria',
+  'employees',
+] as const
+
+async function clearAllTables(): Promise<void> {
+  for (const table of TABLES_CHILD_FIRST) {
+    // `id` selalu NOT NULL, jadi filter ini cocok untuk seluruh baris.
+    const { error } = await supabase.from(table).delete().not('id', 'is', null)
+    if (error) throw error
+  }
+}
+
+/**
+ * Reset total: kembalikan store lokal ke seed dan samakan Supabase (kosongkan
+ * lalu isi ulang dengan seed yang sama). Dipakai oleh tombol "Reset ke Data
+ * Awal" di Sidebar. Reset lokal dilakukan dulu secara optimistik — kalaupun
+ * bagian remote gagal, aplikasi tetap konsisten dengan seed di browser ini,
+ * dan pengguna tinggal menekan tombolnya lagi untuk mengulang bagian remote.
+ */
+export async function resetAllData(): Promise<{ ok: boolean; message: string | null }> {
+  const fresh = seedData()
+  useKpiStore.setState({ ...fresh, syncQueue: [] })
+
+  try {
+    await clearAllTables()
+    await uploadAll(fresh)
+    useKpiStore.getState().setSyncStatus('online', null)
+    return { ok: true, message: null }
+  } catch (error) {
+    const message = toErrorMessage(error)
+    console.error('[supabase] Gagal mereset data remote:', message)
+    useKpiStore.getState().setSyncStatus('error', message)
+    return { ok: false, message }
+  }
 }
