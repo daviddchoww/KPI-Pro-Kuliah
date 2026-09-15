@@ -18,7 +18,7 @@ export type TableName =
   | 'employees'
   | 'projects'
   | 'project_phases'
-  | 'expenses'
+  | 'man_hours'
   | 'contributions'
   | 'kpi_criteria'
   | 'kpi_assessments'

@@ -4,6 +4,8 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Dialog } from '@/components/ui/dialog';
+import { ROLE_LABELS } from '@/constants/statuses';
+import { usePermissions } from '@/data/authStore';
 import { createEmployee, isEmailTaken, updateEmployee } from '@/data/repositories/employees';
 import type { Employee } from '@/data/types';
 
@@ -12,7 +14,7 @@ const employeeSchema = z.object({
   email: z.string().trim().min(1, 'Email wajib diisi').email('Format email tidak valid'),
   posisi: z.string().trim(),
   departemen: z.string().trim(),
-  role: z.enum(['employee', 'manager']),
+  role: z.enum(['employee', 'manager', 'admin']),
   tanggalBergabung: z.string(),
 });
 
@@ -37,6 +39,7 @@ interface EmployeeFormDialogProps {
 
 export function EmployeeFormDialog({ open, onOpenChange, employee }: EmployeeFormDialogProps) {
   const isEdit = employee !== null;
+  const { isAdmin } = usePermissions();
 
   const {
     register,
@@ -74,7 +77,9 @@ export function EmployeeFormDialog({ open, onOpenChange, employee }: EmployeeFor
     if (employee) {
       updateEmployee(employee.id, values);
     } else {
-      createEmployee(values);
+      // authUserId ditautkan otomatis oleh trigger Postgres saat karyawan ini
+      // sign up pakai email yang sama (lihat supabase/migrations/0004_auth_roles.sql).
+      createEmployee({ ...values, authUserId: null });
     }
     onOpenChange(false);
   }
@@ -139,14 +144,32 @@ export function EmployeeFormDialog({ open, onOpenChange, employee }: EmployeeFor
             <label htmlFor="employee-role" className="text-sm font-medium text-foreground">
               Role
             </label>
-            <select
-              id="employee-role"
-              {...register('role')}
-              className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-            >
-              <option value="employee">Employee</option>
-              <option value="manager">Manager</option>
-            </select>
+            {isAdmin ? (
+              <select
+                id="employee-role"
+                {...register('role')}
+                className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              >
+                <option value="employee">Karyawan</option>
+                <option value="manager">HR/PM</option>
+                <option value="admin">Admin</option>
+              </select>
+            ) : (
+              <>
+                {/* Field tetap terkirim ke form state (RHF mengecualikan input
+                    `disabled` dari values saat submit), cuma tidak bisa diubah. */}
+                <input type="hidden" {...register('role')} />
+                <div
+                  id="employee-role"
+                  className="mt-1 w-full rounded-md border border-border bg-muted px-3 py-2 text-sm text-muted-foreground"
+                >
+                  {ROLE_LABELS[employee?.role ?? 'employee']}
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Hanya Admin yang boleh mengubah role.
+                </p>
+              </>
+            )}
           </div>
           <div>
             <label htmlFor="employee-tanggal" className="text-sm font-medium text-foreground">

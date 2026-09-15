@@ -6,6 +6,7 @@ import { DataCard } from '@/components/common/DataCard'
 import { EmptyState } from '@/components/common/EmptyState'
 import { ProgressBar } from '@/components/common/ProgressBar'
 import { RatingBadge } from '@/components/common/RatingBadge'
+import { usePermissions } from '@/data/authStore'
 import { useAssessment } from '@/data/repositories/assessments'
 import { useAuditLogByEntity } from '@/data/repositories/auditLog'
 import { useCriteria } from '@/data/repositories/criteria'
@@ -21,6 +22,7 @@ export function KpiDetailPage() {
   const penilai = useEmployee(assessment?.penilaiId)
   const allCriteria = useCriteria()
   const auditLog = useAuditLogByEntity('KpiAssessment', id)
+  const { isEditor } = usePermissions()
 
   if (!assessment) {
     return (
@@ -64,12 +66,14 @@ export function KpiDetailPage() {
             <p className="mt-1 text-sm text-muted-foreground">Periode: {assessment.periode}</p>
           </div>
         </div>
-        <Link
-          to={`/kpi/new?editId=${assessment.id}`}
-          className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
-        >
-          Edit
-        </Link>
+        {isEditor && (
+          <Link
+            to={`/kpi/new?editId=${assessment.id}`}
+            className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
+          >
+            Edit
+          </Link>
+        )}
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

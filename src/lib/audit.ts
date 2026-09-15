@@ -1,4 +1,4 @@
-import { CURRENT_USER_EMAIL } from '@/constants/currentUser';
+import { getCurrentUserEmail } from '@/data/authStore';
 import { auditLogToRow } from '@/data/supabaseMappers';
 import type { AuditLog } from '@/data/types';
 import { syncInsert } from '@/lib/supabaseSync';
@@ -26,7 +26,7 @@ function createEntry(
     id: crypto.randomUUID(),
     entitas,
     entitasId,
-    userEmail: CURRENT_USER_EMAIL,
+    userEmail: getCurrentUserEmail(),
     waktu: new Date().toISOString(),
     fieldDiubah,
     nilaiLama,

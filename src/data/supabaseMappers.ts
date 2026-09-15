@@ -2,9 +2,9 @@ import type {
   AuditLog,
   Contribution,
   Employee,
-  Expense,
   KpiAssessment,
   KpiCriteria,
+  ManHourEntry,
   Project,
   ProjectPhase,
 } from '@/data/types'
@@ -22,6 +22,7 @@ interface EmployeeRow {
   departemen: string
   role: Employee['role']
   tanggal_bergabung: string | null
+  auth_user_id: string | null
 }
 
 export function employeeFromRow(row: EmployeeRow): Employee {
@@ -33,6 +34,7 @@ export function employeeFromRow(row: EmployeeRow): Employee {
     departemen: row.departemen,
     role: row.role,
     tanggalBergabung: row.tanggal_bergabung ?? '',
+    authUserId: row.auth_user_id,
   }
 }
 
@@ -45,6 +47,7 @@ export function employeeToRow(employee: Employee): EmployeeRow {
     departemen: employee.departemen,
     role: employee.role,
     tanggal_bergabung: employee.tanggalBergabung || null,
+    auth_user_id: employee.authUserId,
   }
 }
 
@@ -57,8 +60,6 @@ interface ProjectRow {
   tanggal_mulai: string | null
   tanggal_selesai: string | null
   deadline: string | null
-  budget: number | string
-  budget_terpakai: number | string
   quality_score: number
   team_performance: number
   issue_handling: number
@@ -77,8 +78,6 @@ export function projectFromRow(row: ProjectRow): Project {
     tanggalMulai: row.tanggal_mulai,
     tanggalSelesai: row.tanggal_selesai,
     deadline: row.deadline,
-    budget: Number(row.budget),
-    budgetTerpakai: Number(row.budget_terpakai),
     qualityScore: row.quality_score,
     teamPerformance: row.team_performance,
     issueHandling: row.issue_handling,
@@ -98,8 +97,6 @@ export function projectToRow(project: Project): ProjectRow {
     tanggal_mulai: project.tanggalMulai,
     tanggal_selesai: project.tanggalSelesai,
     deadline: project.deadline,
-    budget: project.budget,
-    budget_terpakai: project.budgetTerpakai,
     quality_score: project.qualityScore,
     team_performance: project.teamPerformance,
     issue_handling: project.issueHandling,
@@ -146,37 +143,34 @@ export function phaseToRow(phase: ProjectPhase): ProjectPhaseRow {
   }
 }
 
-interface ExpenseRow {
+interface ManHourRow {
   id: string
   project_id: string
+  employee_id: string
   tanggal: string
-  nominal: number | string
-  kategori: Expense['kategori']
-  dilaporkan_oleh: string
+  jam: number | string
   keterangan: string
 }
 
-export function expenseFromRow(row: ExpenseRow): Expense {
+export function manHourFromRow(row: ManHourRow): ManHourEntry {
   return {
     id: row.id,
     projectId: row.project_id,
+    employeeId: row.employee_id,
     tanggal: row.tanggal,
-    nominal: Number(row.nominal),
-    kategori: row.kategori,
-    dilaporkanOleh: row.dilaporkan_oleh,
+    jam: Number(row.jam),
     keterangan: row.keterangan,
   }
 }
 
-export function expenseToRow(expense: Expense): ExpenseRow {
+export function manHourToRow(entry: ManHourEntry): ManHourRow {
   return {
-    id: expense.id,
-    project_id: expense.projectId,
-    tanggal: expense.tanggal,
-    nominal: expense.nominal,
-    kategori: expense.kategori,
-    dilaporkan_oleh: expense.dilaporkanOleh,
-    keterangan: expense.keterangan,
+    id: entry.id,
+    project_id: entry.projectId,
+    employee_id: entry.employeeId,
+    tanggal: entry.tanggal,
+    jam: entry.jam,
+    keterangan: entry.keterangan,
   }
 }
 

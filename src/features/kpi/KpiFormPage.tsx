@@ -1,10 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { z } from 'zod'
 import { RatingBadge } from '@/components/common/RatingBadge'
 import { ScoreSlider } from '@/components/common/ScoreSlider'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { usePermissions } from '@/data/authStore'
 import { createAssessment, updateAssessment, useAssessment } from '@/data/repositories/assessments'
 import { useCriteria } from '@/data/repositories/criteria'
 import { useEmployees } from '@/data/repositories/employees'
@@ -54,6 +55,7 @@ function buildFieldMeta(criteriaId: string, allCriteria: KpiCriteria[]): ScoreMe
 export function KpiFormPage() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
+  const { isEditor } = usePermissions()
   const editId = searchParams.get('editId')
   const prefillEmployeeId = searchParams.get('employeeId')
 
@@ -61,7 +63,7 @@ export function KpiFormPage() {
   const isEdit = editId !== null && existingAssessment !== undefined
 
   const employees = useEmployees()
-  const managers = employees.filter((e) => e.role === 'manager')
+  const managers = employees.filter((e) => e.role === 'manager' || e.role === 'admin')
   const projects = useProjects()
   const allCriteria = useCriteria()
   const activeCriteria = allCriteria.filter((c) => c.aktif)
@@ -151,6 +153,12 @@ export function KpiFormPage() {
     )
   }
 
+  // Karyawan (view-only) tidak boleh membuat/mengubah penilaian sama sekali,
+  // termasuk lewat akses URL langsung — bukan cuma tombolnya yang disembunyikan.
+  if (!isEditor) {
+    return <Navigate to="/kpi" replace />
+  }
+
   return (
     <>
       <PageHeader
@@ -185,7 +193,7 @@ export function KpiFormPage() {
 
             <div>
               <label htmlFor="kpi-penilai" className="text-sm font-medium text-foreground">
-                Penilai (Manager)
+                Penilai (HR/PM)
               </label>
               <select
                 id="kpi-penilai"

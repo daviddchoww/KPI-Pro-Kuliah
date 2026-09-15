@@ -7,6 +7,7 @@ import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { DataCard } from '@/components/common/DataCard'
 import { ProgressBar } from '@/components/common/ProgressBar'
 import { PHASE_STATUSES } from '@/constants/statuses'
+import { usePermissions } from '@/data/authStore'
 import { useEmployees } from '@/data/repositories/employees'
 import { createPhase, deletePhase, updatePhase, usePhasesByProject } from '@/data/repositories/phases'
 import type { PhaseStatus, Project, ProjectPhase } from '@/data/types'
@@ -41,6 +42,7 @@ interface PhasesCardProps {
 export function PhasesCard({ project }: PhasesCardProps) {
   const phases = usePhasesByProject(project.id)
   const employees = useEmployees()
+  const { isEditor } = usePermissions()
   const [editingPhase, setEditingPhase] = useState<ProjectPhase | null>(null)
   const [formOpen, setFormOpen] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<ProjectPhase | null>(null)
@@ -110,14 +112,16 @@ export function PhasesCard({ project }: PhasesCardProps) {
     <DataCard
       title="Tahapan Project"
       action={
-        <button
-          type="button"
-          onClick={openAdd}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted"
-        >
-          <Plus className="size-4" />
-          Tambah Tahapan
-        </button>
+        isEditor && (
+          <button
+            type="button"
+            onClick={openAdd}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted"
+          >
+            <Plus className="size-4" />
+            Tambah Tahapan
+          </button>
+        )
       }
     >
       <p className="mb-4 text-sm text-muted-foreground">
@@ -264,24 +268,26 @@ export function PhasesCard({ project }: PhasesCardProps) {
                       Bobot: {phase.bobot}% · PIC: {pic?.nama ?? '-'} · Deadline: {formatDate(phase.deadline)}
                     </p>
                   </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => openEdit(phase)}
-                      className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
-                      aria-label={`Edit tahapan ${phase.nama}`}
-                    >
-                      <Pencil className="size-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDeleteTarget(phase)}
-                      className="rounded-md p-1.5 text-destructive hover:bg-destructive/10"
-                      aria-label={`Hapus tahapan ${phase.nama}`}
-                    >
-                      <Trash2 className="size-4" />
-                    </button>
-                  </div>
+                  {isEditor && (
+                    <div className="flex shrink-0 items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => openEdit(phase)}
+                        className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                        aria-label={`Edit tahapan ${phase.nama}`}
+                      >
+                        <Pencil className="size-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(phase)}
+                        className="rounded-md p-1.5 text-destructive hover:bg-destructive/10"
+                        aria-label={`Hapus tahapan ${phase.nama}`}
+                      >
+                        <Trash2 className="size-4" />
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 <div className="mt-3 flex items-center gap-3">

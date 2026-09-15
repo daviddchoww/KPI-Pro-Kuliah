@@ -8,7 +8,8 @@ import { StatCard } from '@/components/common/StatCard'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import { useAuditLogByEntity } from '@/data/repositories/auditLog'
 import { useProject } from '@/data/repositories/projects'
-import { BudgetCard } from '@/features/projects/BudgetCard'
+import { usePermissions } from '@/data/authStore'
+import { ManHourCard } from '@/features/projects/ManHourCard'
 import { PhasesCard } from '@/features/projects/PhasesCard'
 import { ProjectFormDialog } from '@/features/projects/ProjectFormDialog'
 import { TeamCard } from '@/features/projects/TeamCard'
@@ -19,6 +20,7 @@ export function ProjectDetailPage() {
   const navigate = useNavigate()
   const project = useProject(id)
   const auditLog = useAuditLogByEntity('Project', id)
+  const { isEditor } = usePermissions()
   const [editOpen, setEditOpen] = useState(false)
 
   if (!project) {
@@ -45,13 +47,15 @@ export function ProjectDetailPage() {
             <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{project.deskripsi}</p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => setEditOpen(true)}
-          className="shrink-0 rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
-        >
-          Edit
-        </button>
+        {isEditor && (
+          <button
+            type="button"
+            onClick={() => setEditOpen(true)}
+            className="shrink-0 rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
+          >
+            Edit
+          </button>
+        )}
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -82,7 +86,7 @@ export function ProjectDetailPage() {
       </div>
 
       <div className="mt-6">
-        <BudgetCard project={project} />
+        <ManHourCard project={project} />
       </div>
 
       <div className="mt-6">

@@ -2,9 +2,9 @@ import type {
   AuditLog,
   Contribution,
   Employee,
-  Expense,
   KpiAssessment,
   KpiCriteria,
+  ManHourEntry,
   Project,
   ProjectPhase,
 } from '@/data/types';
@@ -34,6 +34,7 @@ function buildEmployees(): Employee[] {
       departemen: 'Engineering',
       role: 'employee',
       tanggalBergabung: '2023-03-01',
+      authUserId: null,
     },
     {
       id: SEED_EMPLOYEE_IDS.siti,
@@ -43,6 +44,7 @@ function buildEmployees(): Employee[] {
       departemen: 'Engineering',
       role: 'employee',
       tanggalBergabung: '2023-06-15',
+      authUserId: null,
     },
     {
       id: SEED_EMPLOYEE_IDS.andi,
@@ -52,6 +54,7 @@ function buildEmployees(): Employee[] {
       departemen: 'Quality',
       role: 'employee',
       tanggalBergabung: '2023-09-10',
+      authUserId: null,
     },
     {
       id: SEED_EMPLOYEE_IDS.dewi,
@@ -61,6 +64,7 @@ function buildEmployees(): Employee[] {
       departemen: 'Management',
       role: 'manager',
       tanggalBergabung: '2023-01-10',
+      authUserId: null,
     },
     {
       id: SEED_EMPLOYEE_IDS.rizky,
@@ -70,6 +74,7 @@ function buildEmployees(): Employee[] {
       departemen: 'Design',
       role: 'employee',
       tanggalBergabung: '2024-02-20',
+      authUserId: null,
     },
   ];
 }
@@ -86,8 +91,6 @@ function buildProjects(): Project[] {
       tanggalMulai: '2024-11-01',
       tanggalSelesai: null,
       deadline: '2025-06-30',
-      budget: 150_000_000,
-      budgetTerpakai: 25_000_000,
       qualityScore: 95,
       teamPerformance: 80,
       issueHandling: 100,
@@ -109,8 +112,6 @@ function buildProjects(): Project[] {
       tanggalMulai: '2024-10-01',
       tanggalSelesai: null,
       deadline: '2025-03-31',
-      budget: 80_000_000,
-      budgetTerpakai: 0,
       qualityScore: 88,
       teamPerformance: 85,
       issueHandling: 90,
@@ -127,8 +128,6 @@ function buildProjects(): Project[] {
       tanggalMulai: null,
       tanggalSelesai: null,
       deadline: '2025-09-30',
-      budget: 120_000_000,
-      budgetTerpakai: 0,
       qualityScore: 0,
       teamPerformance: 0,
       issueHandling: 0,
@@ -174,34 +173,31 @@ function buildPhases(): ProjectPhase[] {
   ];
 }
 
-function buildExpenses(): Expense[] {
+function buildManHours(): ManHourEntry[] {
   return [
     {
       id: 'c1111111-1111-4111-8111-111111111111',
       projectId: SEED_PROJECT_IDS.ecommerce,
+      employeeId: SEED_EMPLOYEE_IDS.budi,
       tanggal: '2024-11-10',
-      nominal: 5_000_000,
-      kategori: 'Lisensi',
-      dilaporkanOleh: 'dewi@company.com',
-      keterangan: 'Lisensi tools desain & hosting staging.',
+      jam: 8,
+      keterangan: 'Implementasi halaman katalog produk.',
     },
     {
       id: 'c2222222-2222-4222-8222-222222222222',
       projectId: SEED_PROJECT_IDS.ecommerce,
+      employeeId: SEED_EMPLOYEE_IDS.siti,
       tanggal: '2024-12-05',
-      nominal: 8_000_000,
-      kategori: 'Infrastruktur',
-      dilaporkanOleh: 'dewi@company.com',
-      keterangan: 'Sewa server cloud untuk 3 bulan.',
+      jam: 6.5,
+      keterangan: 'Integrasi API pembayaran.',
     },
     {
       id: 'c3333333-3333-4333-8333-333333333333',
       projectId: SEED_PROJECT_IDS.ecommerce,
+      employeeId: SEED_EMPLOYEE_IDS.andi,
       tanggal: '2025-01-20',
-      nominal: 12_000_000,
-      kategori: 'SDM',
-      dilaporkanOleh: 'dewi@company.com',
-      keterangan: 'Honor freelancer tambahan untuk modul pembayaran.',
+      jam: 4,
+      keterangan: 'Regression testing modul pembayaran.',
     },
   ];
 }
@@ -384,7 +380,7 @@ export interface SeedData {
   employees: Employee[];
   projects: Project[];
   phases: ProjectPhase[];
-  expenses: Expense[];
+  manHours: ManHourEntry[];
   contributions: Contribution[];
   criteria: KpiCriteria[];
   assessments: KpiAssessment[];
@@ -399,7 +395,7 @@ export function seedData(): SeedData {
     employees: buildEmployees(),
     projects: buildProjects(),
     phases: buildPhases(),
-    expenses: buildExpenses(),
+    manHours: buildManHours(),
     contributions: buildContributions(),
     criteria,
     assessments: buildAssessments(criteria),

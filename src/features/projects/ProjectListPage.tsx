@@ -4,6 +4,7 @@ import { EmptyState } from '@/components/common/EmptyState'
 import { SearchInput } from '@/components/common/SearchInput'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { PROJECT_STATUSES } from '@/constants/statuses'
+import { usePermissions } from '@/data/authStore'
 import { useProjects } from '@/data/repositories/projects'
 import type { ProjectStatus } from '@/data/types'
 import { ProjectCard } from '@/features/projects/ProjectCard'
@@ -13,6 +14,7 @@ type StatusFilter = 'All' | ProjectStatus
 
 export function ProjectListPage() {
   const projects = useProjects()
+  const { isEditor } = usePermissions()
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('All')
   const [formOpen, setFormOpen] = useState(false)
@@ -31,14 +33,16 @@ export function ProjectListPage() {
         title="Projects"
         subtitle="Kelola semua project dan tahapannya"
         action={
-          <button
-            type="button"
-            onClick={() => setFormOpen(true)}
-            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-          >
-            <Plus className="size-4" />
-            Tambah Project
-          </button>
+          isEditor && (
+            <button
+              type="button"
+              onClick={() => setFormOpen(true)}
+              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+            >
+              <Plus className="size-4" />
+              Tambah Project
+            </button>
+          )
         }
       />
 

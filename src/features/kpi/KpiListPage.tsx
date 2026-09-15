@@ -6,12 +6,14 @@ import { EmptyState } from '@/components/common/EmptyState'
 import { RatingBadge } from '@/components/common/RatingBadge'
 import { SearchInput } from '@/components/common/SearchInput'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { usePermissions } from '@/data/authStore'
 import { useAssessments } from '@/data/repositories/assessments'
 import { useEmployees } from '@/data/repositories/employees'
 
 export function KpiListPage() {
   const assessments = useAssessments()
   const employees = useEmployees()
+  const { isEditor } = usePermissions()
   const [search, setSearch] = useState('')
 
   const rows = assessments
@@ -34,13 +36,15 @@ export function KpiListPage() {
         title="KPI Karyawan"
         subtitle="Penilaian performa karyawan oleh manager"
         action={
-          <Link
-            to="/kpi/new"
-            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-          >
-            <Plus className="size-4" />
-            Buat Penilaian
-          </Link>
+          isEditor && (
+            <Link
+              to="/kpi/new"
+              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+            >
+              <Plus className="size-4" />
+              Buat Penilaian
+            </Link>
+          )
         }
       />
 

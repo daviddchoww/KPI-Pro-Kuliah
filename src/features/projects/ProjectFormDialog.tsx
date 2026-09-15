@@ -17,7 +17,6 @@ const projectSchema = z.object({
   tanggalMulai: z.string(),
   tanggalSelesai: z.string(),
   deadline: z.string(),
-  budget: z.number().min(0, 'Budget tidak boleh negatif'),
   qualityScore: z.number().min(0).max(100),
   teamPerformance: z.number().min(0).max(100),
   issueHandling: z.number().min(0).max(100),
@@ -36,7 +35,6 @@ function emptyValues(): ProjectFormValues {
     tanggalMulai: '',
     tanggalSelesai: '',
     deadline: '',
-    budget: 0,
     qualityScore: 0,
     teamPerformance: 0,
     issueHandling: 0,
@@ -54,7 +52,7 @@ interface ProjectFormDialogProps {
 export function ProjectFormDialog({ open, onOpenChange, project }: ProjectFormDialogProps) {
   const isEdit = project !== null;
   const employees = useEmployees();
-  const managers = employees.filter((e) => e.role === 'manager');
+  const managers = employees.filter((e) => e.role === 'manager' || e.role === 'admin');
 
   const {
     register,
@@ -80,7 +78,6 @@ export function ProjectFormDialog({ open, onOpenChange, project }: ProjectFormDi
             tanggalMulai: project.tanggalMulai ?? '',
             tanggalSelesai: project.tanggalSelesai ?? '',
             deadline: project.deadline ?? '',
-            budget: project.budget,
             qualityScore: project.qualityScore,
             teamPerformance: project.teamPerformance,
             issueHandling: project.issueHandling,
@@ -117,7 +114,6 @@ export function ProjectFormDialog({ open, onOpenChange, project }: ProjectFormDi
       tanggalMulai: values.tanggalMulai || null,
       tanggalSelesai: values.tanggalSelesai || null,
       deadline: values.deadline || null,
-      budget: values.budget,
       qualityScore: values.qualityScore,
       teamPerformance: values.teamPerformance,
       issueHandling: values.issueHandling,
@@ -183,14 +179,14 @@ export function ProjectFormDialog({ open, onOpenChange, project }: ProjectFormDi
           </div>
           <div>
             <label htmlFor="project-manager" className="text-sm font-medium text-foreground">
-              Manager
+              HR/PM
             </label>
             <select
               id="project-manager"
               {...register('managerId')}
               className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             >
-              <option value="">Pilih Manager</option>
+              <option value="">Pilih HR/PM</option>
               {managers.map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.nama}
@@ -234,21 +230,6 @@ export function ProjectFormDialog({ open, onOpenChange, project }: ProjectFormDi
               className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
-        </div>
-
-        <div>
-          <label htmlFor="project-budget" className="text-sm font-medium text-foreground">
-            Budget (Rp)
-          </label>
-          <input
-            id="project-budget"
-            type="number"
-            min={0}
-            step={1}
-            {...register('budget', { valueAsNumber: true })}
-            className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-          />
-          {errors.budget && <p className="mt-1 text-xs text-destructive">{errors.budget.message}</p>}
         </div>
 
         <div className="space-y-3 rounded-lg border border-border p-3">

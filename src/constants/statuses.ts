@@ -11,9 +11,10 @@ export const PROJECT_STATUSES: ProjectStatus[] = [
 
 export const PHASE_STATUSES: PhaseStatus[] = ['Not Started', 'In Progress', 'Done'];
 
-export const ROLES: Role[] = ['employee', 'manager'];
+export const ROLES: Role[] = ['employee', 'manager', 'admin'];
 
 export const ROLE_LABELS: Record<Role, string> = {
-  employee: 'Employee',
-  manager: 'Manager',
+  employee: 'Karyawan',
+  manager: 'HR/PM',
+  admin: 'Admin',
 };

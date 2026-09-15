@@ -12,11 +12,10 @@ export function useProject(id: string | undefined): Project | undefined {
   return useKpiStore((s) => (id ? s.projects.find((p) => p.id === id) : undefined))
 }
 
-export function createProject(input: Omit<Project, 'id' | 'createdAt' | 'budgetTerpakai'>): Project {
+export function createProject(input: Omit<Project, 'id' | 'createdAt'>): Project {
   const project: Project = {
     ...input,
     id: crypto.randomUUID(),
-    budgetTerpakai: 0,
     createdAt: new Date().toISOString(),
   }
   const entry = logCreate('Project', project.id, 'Project dibuat')
@@ -32,7 +31,7 @@ export function createProject(input: Omit<Project, 'id' | 'createdAt' | 'budgetT
 
 export function updateProject(
   id: string,
-  patch: Partial<Omit<Project, 'id' | 'createdAt' | 'budgetTerpakai'>>,
+  patch: Partial<Omit<Project, 'id' | 'createdAt'>>,
 ): void {
   const before = useKpiStore.getState().projects.find((p) => p.id === id)
   if (!before) return
@@ -47,36 +46,17 @@ export function updateProject(
   syncAuditLog(changes)
 }
 
-/**
- * Project.budgetTerpakai selalu dihitung ulang dari SUM(Expense.nominal)
- * untuk project tersebut (spec bagian 4 & 18 poin 3). Dipanggil oleh
- * repositories/expenses.ts setiap kali expense berubah.
- */
-export function recalculateBudgetTerpakai(projectId: string): void {
-  useKpiStore.setState((s) => {
-    const total = s.expenses
-      .filter((e) => e.projectId === projectId)
-      .reduce((sum, e) => sum + e.nominal, 0)
-
-    syncUpdate('projects', projectId, { budget_terpakai: total })
-
-    return {
-      projects: s.projects.map((p) => (p.id === projectId ? { ...p, budgetTerpakai: total } : p)),
-    }
-  })
-}
-
 export function deleteProject(id: string): void {
   const entry = logDelete('Project', id, 'Project dihapus')
   useKpiStore.setState((s) => ({
     projects: s.projects.filter((p) => p.id !== id),
     phases: s.phases.filter((ph) => ph.projectId !== id),
-    expenses: s.expenses.filter((e) => e.projectId !== id),
+    manHours: s.manHours.filter((m) => m.projectId !== id),
     contributions: s.contributions.filter((c) => c.projectId !== id),
     assessments: s.assessments.map((a) => (a.projectId === id ? { ...a, projectId: null } : a)),
     auditLog: [...s.auditLog, entry],
   }))
-  // Hapus baris project di Supabase; phases/expenses/contributions ikut
+  // Hapus baris project di Supabase; phases/man_hours/contributions ikut
   // terhapus lewat ON DELETE CASCADE, dan project_id di assessments
   // otomatis di-null-kan lewat ON DELETE SET NULL (lihat schema SQL).
   syncDelete('projects', id)

@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { ProgressBar } from '@/components/common/ProgressBar'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import type { Project } from '@/data/types'
-import { formatDate, formatRupiah } from '@/lib/format'
+import { formatDate } from '@/lib/format'
 
 interface ProjectCardProps {
   project: Project
@@ -26,9 +26,8 @@ export function ProjectCard({ project }: ProjectCardProps) {
       </div>
       <ProgressBar value={project.completionRate} className="mt-1.5" />
 
-      <div className="mt-4 flex items-center justify-between text-xs">
+      <div className="mt-4 text-xs">
         <span className="text-deadline">Deadline: {formatDate(project.deadline)}</span>
-        <span className="text-muted-foreground">Budget: {formatRupiah(project.budget)}</span>
       </div>
     </Link>
   )

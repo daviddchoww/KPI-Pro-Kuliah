@@ -7,6 +7,7 @@ import { EmptyState } from '@/components/common/EmptyState'
 import { ProgressBar } from '@/components/common/ProgressBar'
 import { RatingBadge } from '@/components/common/RatingBadge'
 import { RoleBadge } from '@/components/common/RoleBadge'
+import { usePermissions } from '@/data/authStore'
 import { useAssessmentsByEmployee, useEmployeeAverageScore } from '@/data/repositories/assessments'
 import { useEmployee } from '@/data/repositories/employees'
 import { useProjects } from '@/data/repositories/projects'
@@ -20,6 +21,7 @@ export function EmployeeDetailPage() {
   const avgScore = useEmployeeAverageScore(id)
   const assessments = useAssessmentsByEmployee(id)
   const projects = useProjects()
+  const { isEditor } = usePermissions()
   const [editOpen, setEditOpen] = useState(false)
 
   if (!employee) {
@@ -57,13 +59,15 @@ export function EmployeeDetailPage() {
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => setEditOpen(true)}
-          className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
-        >
-          Edit
-        </button>
+        {isEditor && (
+          <button
+            type="button"
+            onClick={() => setEditOpen(true)}
+            className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
+          >
+            Edit
+          </button>
+        )}
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.2fr_1fr_1fr]">
@@ -114,13 +118,15 @@ export function EmployeeDetailPage() {
         <DataCard
           title="Riwayat KPI"
           action={
-            <Link
-              to={`/kpi/new?employeeId=${employee.id}`}
-              className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
-            >
-              <Plus className="size-4" />
-              Buat Penilaian
-            </Link>
+            isEditor && (
+              <Link
+                to={`/kpi/new?employeeId=${employee.id}`}
+                className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+              >
+                <Plus className="size-4" />
+                Buat Penilaian
+              </Link>
+            )
           }
         >
           {sortedAssessments.length === 0 ? (

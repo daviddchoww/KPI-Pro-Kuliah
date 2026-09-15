@@ -1,4 +1,4 @@
-export type Role = 'employee' | 'manager';
+export type Role = 'employee' | 'manager' | 'admin';
 
 export type ProjectStatus =
   | 'Planning' | 'Ongoing' | 'Review'
@@ -10,10 +10,6 @@ export type CriteriaType = 'hardskill' | 'softskill';
 
 export type Rating = 'Top Performer' | 'Average' | 'Need Improvement';
 
-export type ExpenseCategory =
-  | 'SDM' | 'Infrastruktur' | 'Lisensi'
-  | 'Marketing' | 'Operasional' | 'Lainnya';
-
 export interface Employee {
   id: string;
   nama: string;
@@ -22,6 +18,7 @@ export interface Employee {
   departemen: string;      // mis. "Engineering"
   role: Role;
   tanggalBergabung: string;  // YYYY-MM-DD
+  authUserId: string | null; // -> auth.users.id, null bila belum ada akun login
 }
 
 export interface Project {
@@ -33,8 +30,6 @@ export interface Project {
   tanggalMulai: string | null;
   tanggalSelesai: string | null;
   deadline: string | null;
-  budget: number;                // Rupiah
-  budgetTerpakai: number;        // Rupiah, diturunkan dari total Expense
   qualityScore: number;          // 0-100
   teamPerformance: number;       // 0-100
   issueHandling: number;         // 0-100
@@ -54,14 +49,13 @@ export interface ProjectPhase {
   progress: number;              // 0-100, default 0
 }
 
-export interface Expense {
+export interface ManHourEntry {
   id: string;
   projectId: string;
-  tanggal: string;               // YYYY-MM-DD
-  nominal: number;               // Rupiah, positif; ditampilkan negatif merah
-  kategori: ExpenseCategory;     // default 'Lainnya'
-  dilaporkanOleh: string;        // nama atau email bebas
-  keterangan: string;            // "Digunakan untuk apa?"
+  employeeId: string;
+  tanggal: string;                // YYYY-MM-DD
+  jam: number;                    // jumlah jam kerja
+  keterangan: string;
 }
 
 export interface Contribution {
@@ -104,7 +98,7 @@ export interface KpiAssessment {
 
 export interface AuditLog {
   id: string;
-  entitas: 'Project' | 'Employee' | 'KpiAssessment' | 'ProjectPhase' | 'KpiCriteria' | 'Expense';
+  entitas: 'Project' | 'Employee' | 'KpiAssessment' | 'ProjectPhase' | 'KpiCriteria' | 'ManHour';
   entitasId: string;
   userEmail: string;
   waktu: string;                 // ISO datetime

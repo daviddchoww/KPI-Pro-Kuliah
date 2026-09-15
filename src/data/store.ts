@@ -60,7 +60,7 @@ export const useKpiStore = create<KpiProState>()(
         employees: state.employees,
         projects: state.projects,
         phases: state.phases,
-        expenses: state.expenses,
+        manHours: state.manHours,
         contributions: state.contributions,
         criteria: state.criteria,
         assessments: state.assessments,

@@ -43,6 +43,7 @@
   /* Badge role */
   --role-employee: #2563eb;
   --role-manager: #9333ea;
+  --role-admin: #b45309;
 
   /* Badge rating */
   --rating-top: #d97706;
@@ -89,6 +90,7 @@
 
   --color-role-employee: var(--role-employee);
   --color-role-manager: var(--role-manager);
+  --color-role-admin: var(--role-admin);
 
   --color-rating-top: var(--rating-top);
   --color-rating-average: var(--rating-average);

@@ -4,6 +4,7 @@ import {
   ChevronRight,
   FolderKanban,
   LayoutGrid,
+  LogOut,
   RotateCcw,
   Star,
   Trophy,
@@ -11,9 +12,13 @@ import {
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
+import { Avatar } from '@/components/common/Avatar'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
+import { RoleBadge } from '@/components/common/RoleBadge'
 import { resetAllData } from '@/data/bootstrap'
+import { useCurrentEmployee, usePermissions } from '@/data/authStore'
 import { cn } from '@/lib/cn'
+import { signOut } from '@/lib/supabaseAuth'
 
 const SIDEBAR_COLLAPSED_KEY = 'kpi-pro:sidebar-collapsed'
 
@@ -34,6 +39,8 @@ interface SidebarProps {
 
 export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
   const navigate = useNavigate()
+  const currentEmployee = useCurrentEmployee()
+  const { isAdmin } = usePermissions()
   const [collapsed, setCollapsed] = useState(() => {
     return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true'
   })
@@ -43,6 +50,12 @@ export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
   useEffect(() => {
     localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(collapsed))
   }, [collapsed])
+
+  async function handleLogout() {
+    onNavigate()
+    await signOut()
+    navigate('/login')
+  }
 
   async function handleReset() {
     setResetting(true)
@@ -91,18 +104,46 @@ export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
         ))}
       </nav>
 
+      {currentEmployee && (
+        <div className="border-t border-white/10 p-3">
+          <div className={cn('flex items-center gap-2.5', collapsed && 'md:justify-center')}>
+            <Avatar name={currentEmployee.nama} size="sm" />
+            <div className={cn('min-w-0', collapsed && 'md:hidden')}>
+              <p className="truncate text-sm font-medium text-sidebar-foreground">
+                {currentEmployee.nama}
+              </p>
+              <RoleBadge role={currentEmployee.role} className="mt-0.5" />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isAdmin && (
+        <div className="border-t border-white/10 p-2">
+          <button
+            type="button"
+            onClick={() => setConfirmResetOpen(true)}
+            disabled={resetting}
+            title={collapsed ? 'Reset ke Data Awal' : undefined}
+            className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground/80 transition-colors hover:bg-white/10 hover:text-sidebar-foreground disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <RotateCcw className={cn('size-5 shrink-0', resetting && 'animate-spin')} />
+            <span className={cn(collapsed && 'md:hidden')}>
+              {resetting ? 'Mereset…' : 'Reset ke Data Awal'}
+            </span>
+          </button>
+        </div>
+      )}
+
       <div className="border-t border-white/10 p-2">
         <button
           type="button"
-          onClick={() => setConfirmResetOpen(true)}
-          disabled={resetting}
-          title={collapsed ? 'Reset ke Data Awal' : undefined}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground/80 transition-colors hover:bg-white/10 hover:text-sidebar-foreground disabled:cursor-not-allowed disabled:opacity-50"
+          onClick={handleLogout}
+          title={collapsed ? 'Keluar' : undefined}
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground/80 transition-colors hover:bg-white/10 hover:text-sidebar-foreground"
         >
-          <RotateCcw className={cn('size-5 shrink-0', resetting && 'animate-spin')} />
-          <span className={cn(collapsed && 'md:hidden')}>
-            {resetting ? 'Mereset…' : 'Reset ke Data Awal'}
-          </span>
+          <LogOut className="size-5 shrink-0" />
+          <span className={cn(collapsed && 'md:hidden')}>Keluar</span>
         </button>
       </div>
 

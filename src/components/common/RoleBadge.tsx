@@ -5,6 +5,7 @@ import type { Role } from '@/data/types';
 const ROLE_STYLES: Record<Role, string> = {
   employee: 'bg-role-employee/10 text-role-employee',
   manager: 'bg-role-manager/10 text-role-manager',
+  admin: 'bg-role-admin/10 text-role-admin',
 };
 
 interface RoleBadgeProps {

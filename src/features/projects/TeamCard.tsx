@@ -4,6 +4,7 @@ import { Avatar } from '@/components/common/Avatar'
 import { DataCard } from '@/components/common/DataCard'
 import { EmptyState } from '@/components/common/EmptyState'
 import { ProgressBar } from '@/components/common/ProgressBar'
+import { usePermissions } from '@/data/authStore'
 import { useContributionsByProject, setContribution } from '@/data/repositories/contributions'
 import { useEmployees } from '@/data/repositories/employees'
 import type { Employee, Project } from '@/data/types'
@@ -20,6 +21,7 @@ interface Member {
 export function TeamCard({ project }: TeamCardProps) {
   const contributions = useContributionsByProject(project.id)
   const employees = useEmployees()
+  const { isEditor } = usePermissions()
   const [editingId, setEditingId] = useState<string | null>(null)
   const [draftValue, setDraftValue] = useState(0)
 
@@ -82,14 +84,16 @@ export function TeamCard({ project }: TeamCardProps) {
               ) : (
                 <div className="flex shrink-0 items-center gap-2">
                   <span className="text-sm font-medium text-foreground">{m.persentase}%</span>
-                  <button
-                    type="button"
-                    onClick={() => startEdit(m.employee.id, m.persentase)}
-                    className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
-                    aria-label={`Edit kontribusi ${m.employee.nama}`}
-                  >
-                    <Pencil className="size-4" />
-                  </button>
+                  {isEditor && (
+                    <button
+                      type="button"
+                      onClick={() => startEdit(m.employee.id, m.persentase)}
+                      className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                      aria-label={`Edit kontribusi ${m.employee.nama}`}
+                    >
+                      <Pencil className="size-4" />
+                    </button>
+                  )}
                 </div>
               )}
             </div>
