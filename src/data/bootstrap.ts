@@ -49,6 +49,12 @@ async function uploadAll(data: SeedData): Promise<void> {
   }
 }
 
+// Kolom email (employees) & user_email (audit_log) tidak bisa di-SELECT oleh
+// role authenticated (migrations/0008), jadi select('*') akan ditolak. Kolom
+// dipilih eksplisit, lalu email diisi dari RPC yang hanya menjawab Admin/HR-PM.
+const EMPLOYEE_PUBLIC_COLUMNS = 'id, nama, posisi, departemen, role, tanggal_bergabung, auth_user_id'
+const AUDIT_PUBLIC_COLUMNS = 'id, entitas, entitas_id, waktu, field_diubah, nilai_lama, nilai_baru'
+
 async function fetchAllData(): Promise<SeedData> {
   const [
     employees,
@@ -59,15 +65,19 @@ async function fetchAllData(): Promise<SeedData> {
     criteria,
     assessments,
     auditLog,
+    employeeEmails,
+    auditEmails,
   ] = await Promise.all([
-    supabase.from('employees').select('*'),
+    supabase.from('employees').select(EMPLOYEE_PUBLIC_COLUMNS),
     supabase.from('projects').select('*'),
     supabase.from('project_phases').select('*'),
     supabase.from('man_hours').select('*'),
     supabase.from('contributions').select('*'),
     supabase.from('kpi_criteria').select('*'),
     supabase.from('kpi_assessments').select('*'),
-    supabase.from('audit_log').select('*'),
+    supabase.from('audit_log').select(AUDIT_PUBLIC_COLUMNS),
+    supabase.rpc('get_employee_emails'),
+    supabase.rpc('get_audit_user_emails'),
   ])
 
   // Satu tabel gagal = skema belum lengkap; jangan diam-diam tampilkan data
@@ -81,19 +91,36 @@ async function fetchAllData(): Promise<SeedData> {
     criteria,
     assessments,
     auditLog,
+    employeeEmails,
+    auditEmails,
   ]) {
     if (result.error) throw result.error
   }
 
+  // Untuk Karyawan kedua RPC mengembalikan daftar kosong, jadi email tetap ''.
+  const emailById = new Map(
+    ((employeeEmails.data ?? []) as { id: string; email: string }[]).map((r) => [r.id, r.email]),
+  )
+  const auditEmailById = new Map(
+    ((auditEmails.data ?? []) as { id: string; user_email: string }[]).map((r) => [
+      r.id,
+      r.user_email,
+    ]),
+  )
+
   return {
-    employees: (employees.data ?? []).map(employeeFromRow),
+    employees: (employees.data ?? []).map((row) =>
+      employeeFromRow({ ...row, email: emailById.get(row.id) }),
+    ),
     projects: (projects.data ?? []).map(projectFromRow),
     phases: (phases.data ?? []).map(phaseFromRow),
     manHours: (manHours.data ?? []).map(manHourFromRow),
     contributions: (contributions.data ?? []).map(contributionFromRow),
     criteria: (criteria.data ?? []).map(criteriaFromRow),
     assessments: (assessments.data ?? []).map(assessmentFromRow),
-    auditLog: (auditLog.data ?? []).map(auditLogFromRow),
+    auditLog: (auditLog.data ?? []).map((row) =>
+      auditLogFromRow({ ...row, user_email: auditEmailById.get(row.id) }),
+    ),
   }
 }
 

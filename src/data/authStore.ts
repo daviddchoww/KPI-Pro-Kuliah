@@ -28,12 +28,6 @@ supabase.auth.onAuthStateChange((_event, session) => {
   useAuthStore.getState().setSession(session)
 })
 
-function findCurrentEmployee(): Employee | null {
-  const userId = useAuthStore.getState().session?.user.id
-  if (!userId) return null
-  return useKpiStore.getState().employees.find((e) => e.authUserId === userId) ?? null
-}
-
 /** Baris `Employee` milik akun yang sedang login (dicocokkan lewat auth_user_id). */
 export function useCurrentEmployee(): Employee | null {
   const userId = useAuthStore((s) => s.session?.user.id)
@@ -47,7 +41,9 @@ export function useCurrentEmployee(): Employee | null {
  * yang dipanggil dari repository, bukan dari render).
  */
 export function getCurrentUserEmail(): string {
-  return findCurrentEmployee()?.email ?? 'system'
+  // Email dari sesi login, bukan dari baris employees: untuk Karyawan kolom
+  // email di sana sengaja kosong (disembunyikan di database).
+  return useAuthStore.getState().session?.user.email ?? 'system'
 }
 
 export interface Permissions {

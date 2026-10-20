@@ -1,4 +1,5 @@
 import { DataCard } from '@/components/common/DataCard';
+import { usePermissions } from '@/data/authStore';
 import type { AuditLog } from '@/data/types';
 import { cn } from '@/lib/cn';
 import { formatDateTime } from '@/lib/format';
@@ -9,6 +10,7 @@ interface AuditLogCardProps {
 }
 
 export function AuditLogCard({ auditLog, className }: AuditLogCardProps) {
+  const { isEditor } = usePermissions();
   return (
     <DataCard title="Riwayat Perubahan" className={cn('max-h-72 overflow-y-auto', className)}>
       {auditLog.length === 0 ? (
@@ -19,7 +21,8 @@ export function AuditLogCard({ auditLog, className }: AuditLogCardProps) {
             <div key={log.id} className="text-sm">
               <p className="text-foreground">Perubahan: {log.fieldDiubah}</p>
               <p className="text-xs text-muted-foreground">
-                {log.userEmail} · {formatDateTime(log.waktu)}
+                {isEditor && log.userEmail ? `${log.userEmail} · ` : ''}
+                {formatDateTime(log.waktu)}
               </p>
             </div>
           ))}

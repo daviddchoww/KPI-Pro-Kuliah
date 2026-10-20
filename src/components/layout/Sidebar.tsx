@@ -20,6 +20,8 @@ import { useCurrentEmployee, usePermissions } from '@/data/authStore'
 import { cn } from '@/lib/cn'
 import { signOut } from '@/lib/supabaseAuth'
 
+import { APP_NAME } from '@/constants/brand'
+
 const SIDEBAR_COLLAPSED_KEY = 'kpi-pro:sidebar-collapsed'
 
 const navItems = [
@@ -81,7 +83,9 @@ export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
     >
       <div className="flex h-16 items-center gap-2 px-4">
         <BarChart3 className="size-6 shrink-0 text-primary" />
-        <span className={cn('text-lg font-bold', collapsed && 'md:hidden')}>KPI Pro</span>
+        <span className={cn('text-sm font-bold leading-tight', collapsed && 'md:hidden')}>
+          {APP_NAME}
+        </span>
       </div>
 
       <nav className="flex flex-1 flex-col gap-1 px-2">

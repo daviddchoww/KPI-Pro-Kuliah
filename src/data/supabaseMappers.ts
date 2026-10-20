@@ -17,7 +17,9 @@ import type {
 interface EmployeeRow {
   id: string
   nama: string
-  email: string
+  // Kosong/tidak ada untuk Karyawan: kolom ini dicabut dari SELECT mereka
+  // (lihat migrations/0008) dan hanya diisi ulang untuk Admin/HR-PM.
+  email?: string
   posisi: string
   departemen: string
   role: Employee['role']
@@ -29,7 +31,7 @@ export function employeeFromRow(row: EmployeeRow): Employee {
   return {
     id: row.id,
     nama: row.nama,
-    email: row.email,
+    email: row.email ?? '',
     posisi: row.posisi,
     departemen: row.departemen,
     role: row.role,
@@ -286,7 +288,7 @@ interface AuditLogRow {
   id: string
   entitas: AuditLog['entitas']
   entitas_id: string
-  user_email: string
+  user_email?: string // disembunyikan dari Karyawan, lihat migrations/0008
   waktu: string
   field_diubah: string
   nilai_lama: string | null
@@ -298,7 +300,7 @@ export function auditLogFromRow(row: AuditLogRow): AuditLog {
     id: row.id,
     entitas: row.entitas,
     entitasId: row.entitas_id,
-    userEmail: row.user_email,
+    userEmail: row.user_email ?? '',
     waktu: row.waktu,
     fieldDiubah: row.field_diubah,
     nilaiLama: row.nilai_lama,

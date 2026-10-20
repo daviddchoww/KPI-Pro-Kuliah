@@ -1,7 +1,49 @@
-# KPI Pro (Performax) — Rekap Progress
+# KPI Vista Maritim Indonesia (dulu: KPI Pro / Performax) — Rekap Progress
 
-> Dibuat otomatis di akhir sesi kerja, sebelum terminal ditutup & project di-zip.
 > Baca ini dulu kalau lanjut kerja di sesi berikutnya — semua konteks penting ada di sini.
+> **Bagian "SESI 2026-10-20" di bawah adalah status terbaru dan menggantikan bagian lama
+> yang bertentangan** (mis. §3/§6 bilang "belum di-commit": itu sudah di-commit di `9e6b4f4`).
+
+---
+
+## SESI 2026-10-20 — status terbaru
+
+### Sudah selesai & live
+- **Deploy Vercel (production):** https://kpi-pro-nu.vercel.app (alias lain: `kpi-pro-hgv8.vercel.app`).
+  - Project Vercel `kpi-pro`, akun `davidchow336-1421`, team `hgv8`. Terhubung via `.vercel/` (folder ini lokal, jangan dibagikan).
+  - Env production sudah diisi: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
+  - Deployment Protection **sudah dimatikan** (aplikasi publik). Deploy ulang: `npx vercel@latest deploy --prod --yes`.
+  - `vercel.json` (SPA rewrite) dibuat.
+  - **Yang ter-deploy = kode SEBELUM perubahan di bagian "Belum diterapkan" di bawah** (masih bernama "KPI Pro").
+- **Confirm email di Supabase sudah DINYALAKAN lagi** (oleh user). Bawaan Supabase dibatasi ±2 email/jam & hanya ke anggota tim; untuk pemakaian sungguhan siapkan SMTP sendiri.
+
+### Sudah dikerjakan di kode, BELUM di-commit, BELUM dideploy, migrasi BELUM dijalankan
+Semua lolos `npm run build` + 18 test. File berubah: lihat `git status`.
+
+1. **Email karyawan disembunyikan dari role Karyawan** (hanya Admin & HR/PM yang lihat).
+   - DB: `supabase/migrations/0008_hide_emails_from_employees.sql` — cabut SELECT kolom `employees.email` & `audit_log.user_email` dari `authenticated`; email hanya lewat RPC `get_employee_emails()` / `get_audit_user_emails()` yang menolak non-editor.
+   - App: `bootstrap.ts` (select kolom eksplisit + RPC), `supabaseMappers.ts`, `authStore.ts` (`getCurrentUserEmail` pakai email sesi), `EmployeeCard`, `EmployeeDetailPage`, `AuditLogCard`.
+   - ⚠️ **URUTAN WAJIB:** jalankan migrasi 0008 dan deploy kode baru **hampir bersamaan**. Migrasi duluan → versi live lama error (`select *` ditolak). Deploy duluan → versi baru gagal (RPC belum ada) dan jatuh ke mode offline.
+   - Setelah itu tes: login Karyawan (`karyawan.demo@company.com`) tidak boleh melihat email; Admin tetap melihat.
+   - Catatan: kalau menambah kolom baru di `employees`/`audit_log`, harus `GRANT SELECT (kolom)` ke `authenticated` dan tambahkan ke daftar kolom di `bootstrap.ts`.
+2. **Rebrand nama** jadi "KPI Vista Maritim Indonesia" lewat konstanta `src/constants/brand.ts` (judul tab, sidebar, header mobile, login, sign up).
+
+### Belum dikerjakan / menunggu
+- **Logo Vista belum dipasang** — butuh file logo dari user (PNG/SVG, idealnya latar transparan). Pasang di sidebar, login, sign up, favicon (`public/` masih kosong). Ikon sementara masih `BarChart3`.
+- **Tampilan HP "masih aneh"** — belum diperbaiki karena belum tahu bagian mana. Butuh screenshot dari user, atau user login di `localhost` lalu saya cek lewat frame 390px. Kode sudah memakai grid responsif; nama panjang baru bisa ikut mempengaruhi sidebar/header.
+- **Otentikasi Supabase MCP** belum dilakukan — user perlu `/mcp` → pilih "claude.ai Supabase". Dibutuhkan agar migrasi 0008 dan promote admin bisa dijalankan dari sini (atau user jalankan sendiri di SQL Editor).
+- **Jadikan `davidc.vista@gmail.com` Admin:** akun harus sign up + verifikasi email dulu, lalu jalankan
+  `update public.employees set role = 'admin' where email = 'davidc.vista@gmail.com';`
+  (atau Admin lain ubah lewat Karyawan → Edit → Role). Admin untuk bos: caranya sama, pakai email asli bos.
+- **Tes alur sign up** (email verifikasi) belum selesai — user yang harus submit form (aturan keamanan browser tool: saya tidak boleh buat akun/ketik password). Rencana email uji: `davidchow336+tes1@uvers.ac.id`. Setelah tes, hapus akun uji di Supabase → Authentication → Users.
+- **Supabase → Authentication → URL Configuration:** isi Site URL & Redirect URLs dengan `https://kpi-pro-nu.vercel.app` (kalau tidak, link verifikasi email mengarah ke localhost).
+- **Ganti password / hapus akun demo** (password di §5 tercatat di file ini, dan aplikasi sekarang publik).
+- Commit perubahan di atas (`vercel.json`, `.gitignore`, brand, email hiding, migrasi 0008).
+
+### Peringatan sebelum zip / bagikan folder
+- **Jangan sertakan** `.env.local` (kredensial Supabase + `VERCEL_OIDC_TOKEN` yang ditambahkan CLI Vercel), `.vercel/`, `node_modules/`, `dist/`.
+- Setelah pindah/ekstrak: `npm install`, buat ulang `.env.local` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`), dan `npx vercel@latest login` + `link` kalau mau deploy lagi.
+- Dua browser Chrome tersambung ke Claude: "Browser 1" (login Vercel) dan "Browser 2". Pakai `select_browser` untuk memilih.
 
 ---
 

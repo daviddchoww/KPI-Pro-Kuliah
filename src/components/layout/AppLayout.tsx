@@ -3,6 +3,7 @@ import { Menu } from 'lucide-react'
 import { Outlet } from 'react-router-dom'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { SyncStatusBanner } from '@/components/layout/SyncStatusBanner'
+import { APP_NAME } from '@/constants/brand'
 
 export function AppLayout() {
   // Drawer ditutup lewat onNavigate di tiap NavLink dan lewat overlay — saat
@@ -33,7 +34,7 @@ export function AppLayout() {
           >
             <Menu className="size-5" />
           </button>
-          <span className="text-base font-bold text-foreground">KPI Pro</span>
+          <span className="truncate text-sm font-bold text-foreground">{APP_NAME}</span>
         </div>
 
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8">

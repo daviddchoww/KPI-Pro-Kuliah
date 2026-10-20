@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Avatar } from '@/components/common/Avatar'
 import { RoleBadge } from '@/components/common/RoleBadge'
+import { usePermissions } from '@/data/authStore'
 import { useEmployeeAverageScore } from '@/data/repositories/assessments'
 import type { Employee } from '@/data/types'
 
@@ -10,6 +11,7 @@ interface EmployeeCardProps {
 
 export function EmployeeCard({ employee }: EmployeeCardProps) {
   const avgScore = useEmployeeAverageScore(employee.id)
+  const { isEditor } = usePermissions()
 
   return (
     <Link
@@ -25,7 +27,9 @@ export function EmployeeCard({ employee }: EmployeeCardProps) {
         <p className="mt-0.5 truncate text-sm text-muted-foreground">
           {employee.posisi} · {employee.departemen}
         </p>
-        <p className="truncate text-xs text-muted-foreground">{employee.email}</p>
+        {isEditor && employee.email && (
+          <p className="truncate text-xs text-muted-foreground">{employee.email}</p>
+        )}
       </div>
       <div className="flex size-14 shrink-0 items-center justify-center rounded-full border-2 border-primary text-lg font-bold text-primary">
         {avgScore === null ? '-' : Math.round(avgScore)}

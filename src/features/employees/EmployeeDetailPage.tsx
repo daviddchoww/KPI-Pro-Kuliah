@@ -76,7 +76,9 @@ export function EmployeeDetailPage() {
             <Avatar name={employee.nama} size="lg" />
             <div className="min-w-0">
               <p className="truncate font-semibold text-foreground">{employee.nama}</p>
-              <p className="truncate text-sm text-muted-foreground">{employee.email}</p>
+              {isEditor && employee.email && (
+                <p className="truncate text-sm text-muted-foreground">{employee.email}</p>
+              )}
               <div className="mt-1">
                 <RoleBadge role={employee.role} />
               </div>
