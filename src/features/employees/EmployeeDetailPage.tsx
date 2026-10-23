@@ -1,4 +1,4 @@
-import { ArrowLeft, Lock, Plus, Trash2 } from 'lucide-react'
+import { ArrowLeft, Info, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Avatar } from '@/components/common/Avatar'
@@ -14,6 +14,7 @@ import { deleteEmployee, useEmployee } from '@/data/repositories/employees'
 import { useProjects } from '@/data/repositories/projects'
 import { EmployeeFormDialog } from '@/features/employees/EmployeeFormDialog'
 import { formatDate, formatScore } from '@/lib/format'
+import { useAvatarUrl } from '@/lib/profile'
 
 export function EmployeeDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -24,6 +25,7 @@ export function EmployeeDetailPage() {
   const projects = useProjects()
   const { isEditor, isAdmin } = usePermissions()
   const currentEmployee = useCurrentEmployee()
+  const photoUrl = useAvatarUrl(employee?.fotoPath)
   const [editOpen, setEditOpen] = useState(false)
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
@@ -48,9 +50,10 @@ export function EmployeeDetailPage() {
   const canDelete = isAdmin && !isSelf
   // Baris Admin hanya boleh diubah Admin (dikunci juga di database, migrations/0012).
   const canEdit = isEditor && (isAdmin || employee.role !== 'admin')
-  // Penilaian KPI hanya untuk Admin/HR-PM dan karyawan yang bersangkutan
-  // (RLS migrations/0011) — untuk yang lain store memang tidak berisi datanya.
-  const canSeeKpi = isEditor || isSelf
+  // Halaman ini khusus Admin/HR-PM (RequireEditor). Yang dinilai KPI hanya
+  // role employee — Admin & HR/PM tidak punya penilaian (migrations/0016).
+  const isAssessable = employee.role === 'employee'
+  const canSeeKpi = isEditor && isAssessable
 
   async function handleDelete() {
     if (!employee) return
@@ -124,7 +127,7 @@ export function EmployeeDetailPage() {
       >
         <DataCard>
           <div className="flex items-center gap-4">
-            <Avatar name={employee.nama} size="lg" />
+            <Avatar name={employee.nama} src={photoUrl} size="lg" />
             <div className="min-w-0">
               <p className="truncate font-semibold text-foreground">{employee.nama}</p>
               {isEditor && employee.email && (
@@ -147,6 +150,10 @@ export function EmployeeDetailPage() {
             <div className="flex justify-between">
               <dt className="text-muted-foreground">Departemen</dt>
               <dd className="text-foreground">{employee.departemen || '-'}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-muted-foreground">Telepon</dt>
+              <dd className="text-foreground">{employee.telepon || '-'}</dd>
             </div>
           </dl>
         </DataCard>
@@ -175,7 +182,7 @@ export function EmployeeDetailPage() {
         <DataCard
           title="Riwayat KPI"
           action={
-            isEditor && (
+            canSeeKpi && (
               <Link
                 to={`/kpi/new?employeeId=${employee.id}`}
                 className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
@@ -188,8 +195,8 @@ export function EmployeeDetailPage() {
         >
           {!canSeeKpi ? (
             <p className="flex items-start gap-2 text-sm text-muted-foreground">
-              <Lock className="mt-0.5 size-4 shrink-0" />
-              Penilaian KPI hanya bisa dilihat Admin, HR/PM, dan karyawan yang bersangkutan.
+              <Info className="mt-0.5 size-4 shrink-0" />
+              Admin dan HR/PM tidak dinilai KPI — penilaian hanya untuk role Karyawan.
             </p>
           ) : sortedAssessments.length === 0 ? (
             <EmptyState title="Belum ada penilaian KPI" />

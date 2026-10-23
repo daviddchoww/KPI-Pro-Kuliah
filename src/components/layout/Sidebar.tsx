@@ -7,6 +7,7 @@ import {
   LogOut,
   Star,
   Trophy,
+  UserCircle,
   Users,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -14,21 +15,24 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import { Avatar } from '@/components/common/Avatar'
 import { BrandLogo } from '@/components/common/BrandLogo'
 import { RoleBadge } from '@/components/common/RoleBadge'
-import { useCurrentEmployee } from '@/data/authStore'
+import { useCurrentEmployee, usePermissions } from '@/data/authStore'
 import { cn } from '@/lib/cn'
+import { useAvatarUrl } from '@/lib/profile'
 import { signOut } from '@/lib/supabaseAuth'
 
 import { APP_NAME } from '@/constants/brand'
 
 const SIDEBAR_COLLAPSED_KEY = 'kpi-pro:sidebar-collapsed'
 
+// editorOnly: hanya Admin & HR/PM (route-nya dijaga RequireEditor, datanya RLS).
 const navItems = [
-  { label: 'Dashboard', to: '/dashboard', icon: LayoutGrid },
-  { label: 'Projects', to: '/projects', icon: FolderKanban },
-  { label: 'Karyawan', to: '/karyawan', icon: Users },
-  { label: 'KPI Karyawan', to: '/kpi', icon: BarChart3 },
-  { label: 'Ranking', to: '/ranking', icon: Trophy },
-  { label: 'Kriteria KPI', to: '/kriteria', icon: Star },
+  { label: 'Dashboard', to: '/dashboard', icon: LayoutGrid, editorOnly: false },
+  { label: 'Projects', to: '/projects', icon: FolderKanban, editorOnly: true },
+  { label: 'Karyawan', to: '/karyawan', icon: Users, editorOnly: true },
+  { label: 'KPI Karyawan', to: '/kpi', icon: BarChart3, editorOnly: true },
+  { label: 'Ranking', to: '/ranking', icon: Trophy, editorOnly: true },
+  { label: 'Kriteria KPI', to: '/kriteria', icon: Star, editorOnly: true },
+  { label: 'Profil Saya', to: '/profil', icon: UserCircle, editorOnly: false },
 ]
 
 interface SidebarProps {
@@ -40,6 +44,9 @@ interface SidebarProps {
 export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
   const navigate = useNavigate()
   const currentEmployee = useCurrentEmployee()
+  const { isEditor } = usePermissions()
+  const photoUrl = useAvatarUrl(currentEmployee?.fotoPath)
+  const visibleNavItems = navItems.filter((item) => isEditor || !item.editorOnly)
   const [collapsed, setCollapsed] = useState(() => {
     return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true'
   })
@@ -74,7 +81,7 @@ export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
       </div>
 
       <nav className="flex flex-1 flex-col gap-1 px-2">
-        {navItems.map((item) => (
+        {visibleNavItems.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
@@ -94,16 +101,24 @@ export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
       </nav>
 
       {currentEmployee && (
-        <div className="border-t border-white/10 p-3">
-          <div className={cn('flex items-center gap-2.5', collapsed && 'md:justify-center')}>
-            <Avatar name={currentEmployee.nama} size="sm" />
+        <div className="border-t border-white/10 p-2">
+          <NavLink
+            to="/profil"
+            onClick={onNavigate}
+            title={collapsed ? 'Profil Saya' : undefined}
+            className={cn(
+              'flex items-center gap-2.5 rounded-lg p-1 transition-colors hover:bg-white/10',
+              collapsed && 'md:justify-center',
+            )}
+          >
+            <Avatar name={currentEmployee.nama} src={photoUrl} size="sm" />
             <div className={cn('min-w-0', collapsed && 'md:hidden')}>
               <p className="truncate text-sm font-medium text-sidebar-foreground">
                 {currentEmployee.nama}
               </p>
               <RoleBadge role={currentEmployee.role} className="mt-0.5" />
             </div>
-          </div>
+          </NavLink>
         </div>
       )}
 

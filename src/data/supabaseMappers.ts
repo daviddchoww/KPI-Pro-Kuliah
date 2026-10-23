@@ -28,7 +28,15 @@ interface EmployeeRow {
   auth_user_id: string | null
 }
 
-export function employeeFromRow(row: EmployeeRow): Employee {
+// telepon & foto_path hanya dibaca: keduanya ditulis lewat RPC update_my_phone /
+// set_my_photo (migrations/0016), jadi sengaja tidak ada di employeeToRow —
+// salinan lokal yang basi tidak boleh menimpa foto/telepon terbaru pemiliknya.
+interface EmployeeReadRow extends EmployeeRow {
+  telepon?: string | null
+  foto_path?: string | null
+}
+
+export function employeeFromRow(row: EmployeeReadRow): Employee {
   return {
     id: row.id,
     nama: row.nama,
@@ -38,6 +46,8 @@ export function employeeFromRow(row: EmployeeRow): Employee {
     role: row.role,
     tanggalBergabung: row.tanggal_bergabung ?? '',
     authUserId: row.auth_user_id,
+    telepon: row.telepon ?? '',
+    fotoPath: row.foto_path ?? null,
   }
 }
 

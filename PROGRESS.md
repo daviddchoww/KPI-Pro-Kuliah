@@ -6,7 +6,15 @@
 
 ---
 
-## SESI 2026-10-23 (lanjutan) — perbaikan keamanan & bug dari laporan QA (terbaru)
+## SESI 2026-10-23 (lanjutan 2) — Tahap 1: akses per role + halaman Profil (terbaru)
+
+- **Migrasi `0016_role_access_and_profile`** (SUDAH LIVE via MCP): policy baca `projects`, `project_phases`, `man_hours`, `contributions`, `kpi_criteria` → `is_editor()`; `employees_read` → editor atau baris sendiri; `get_kpi_ranking()` hanya editor & hanya role employee; trigger `enforce_kpi_assessee_role` (Admin/HR-PM tidak bisa dinilai); kolom `employees.telepon` (+ CHECK format) & `employees.foto_path`; RPC `update_my_phone`, `set_my_photo`, `get_my_assessment_criteria`, `get_my_assessors`; trigger `guard_employee_photo` (foto hanya diganti pemiliknya); bucket privat `avatars` (2 MB, jpg/png/webp, path `<employee_id>/<file>`, baca pemilik+editor, tulis pemilik).
+- **Frontend:** Karyawan hanya melihat menu Dashboard + Profil Saya. Route editor dibungkus `RequireEditor` (redirect ke `/profil`). Menu **Karyawan** juga disembunyikan untuk Karyawan (RLS sekarang hanya mengembalikan barisnya sendiri, jadi daftarnya tidak berguna). Dashboard Karyawan = `EmployeeDashboard` (skor terbaru, kategori, perubahan skor, grafik per periode). Halaman `/profil` (semua role): foto (upload/hapus), data diri read-only, telepon, ganti password (verifikasi password lama dengan login ulang), dan "Riwayat KPI Saya" khusus Karyawan. Dropdown penilaian, ranking & statistik KPI hanya role employee.
+- Diuji dulu dalam transaksi ROLLBACK, lalu QC API live per role: **28/28 PASS** (`qc-tahap1.mjs` di scratchpad). Data uji (telepon, foto, file storage, 4 baris audit) sudah dibersihkan.
+- `get_advisors`: tidak ada temuan baru selain 4 RPC baru di daftar "authenticated can execute" (disengaja; total 15) + leaked password (paket Pro).
+- **Urutan deploy penting:** frontend ini memilih kolom `telepon, foto_path` — migrasi 0016 harus live sebelum frontend di-deploy (sudah).
+
+## SESI 2026-10-23 (lanjutan) — perbaikan keamanan & bug dari laporan QA
 
 - **Migrasi baru `0010`–`0015`** (lihat komentar tiap file): `0010_signup_requests` (akun baru selalu masuk antrean, klaim email butuh keputusan Admin via RPC `approve_signup`/`reject_signup`, role `pending` dihapus), `0011_kpi_privacy_and_assessor` (Karyawan hanya baca KPI sendiri, penilai otomatis via trigger, hapus KPI khusus Admin, unique karyawan+periode, RPC `get_kpi_ranking`), `0012_employee_column_guard` (role/email/auth_user_id & baris Admin hanya bisa diubah Admin), `0013_audit_log_triggers` (audit ditulis trigger DB, immutable, dibaca editor saja, diff KPI per kriteria), `0014_data_constraints` (tanggal project, Done=100%, skor_maks=100), `0015_function_hardening` (revoke EXECUTE dari anon/PUBLIC).
 - Diuji di DB production dalam transaksi ROLLBACK: 24 skenario sesuai harapan.

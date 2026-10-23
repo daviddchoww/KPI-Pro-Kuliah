@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom'
 import { Avatar } from '@/components/common/Avatar'
 import { RoleBadge } from '@/components/common/RoleBadge'
-import { useCurrentEmployee, usePermissions } from '@/data/authStore'
+import { usePermissions } from '@/data/authStore'
 import { useEmployeeAverageScore } from '@/data/repositories/assessments'
 import type { Employee } from '@/data/types'
 import { formatScore } from '@/lib/format'
+import { useAvatarUrl } from '@/lib/profile'
 
 interface EmployeeCardProps {
   employee: Employee
@@ -13,16 +14,16 @@ interface EmployeeCardProps {
 export function EmployeeCard({ employee }: EmployeeCardProps) {
   const avgScore = useEmployeeAverageScore(employee.id)
   const { isEditor } = usePermissions()
-  const currentEmployee = useCurrentEmployee()
-  // Skor KPI hanya untuk Admin/HR-PM dan pemiliknya (RLS migrations/0011).
-  const canSeeKpi = isEditor || currentEmployee?.id === employee.id
+  const photoUrl = useAvatarUrl(employee.fotoPath)
+  // Admin & HR/PM tidak dinilai KPI (migrations/0016), jadi tidak ada skornya.
+  const canSeeKpi = isEditor && employee.role === 'employee'
 
   return (
     <Link
       to={`/karyawan/${employee.id}`}
       className="flex items-center gap-4 rounded-xl border border-border bg-surface p-5 transition hover:border-primary/40 hover:shadow-sm"
     >
-      <Avatar name={employee.nama} size="lg" />
+      <Avatar name={employee.nama} src={photoUrl} size="lg" />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <p className="truncate font-semibold text-foreground">{employee.nama}</p>

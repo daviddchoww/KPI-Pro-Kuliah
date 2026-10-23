@@ -16,6 +16,10 @@ const TRANSLATIONS: [RegExp, string][] = [
   [/kpi_assessments_employee_periode_key/i, 'Karyawan ini sudah punya penilaian untuk periode tersebut.'],
   [/projects_(tanggal_selesai|deadline)_check/i, 'Tanggal selesai dan deadline tidak boleh sebelum tanggal mulai.'],
   [/project_phases_done_progress_check/i, 'Tahapan berstatus Done harus ber-progress 100%.'],
+  [/employees_telepon_check/i, 'Nomor telepon tidak valid (6-20 digit, boleh diawali +).'],
+  [/new password should be different/i, 'Password baru harus berbeda dari password lama.'],
+  [/(object exceeded|maximum allowed size|payload too large)/i, 'Ukuran foto maksimal 2 MB.'],
+  [/mime type .* is not supported/i, 'Format foto harus JPG, PNG, atau WebP.'],
   [/(row-level security|permission denied)/i, 'Anda tidak punya izin untuk melakukan perubahan ini.'],
 ]
 

@@ -193,11 +193,14 @@ export function KpiFormPage() {
                 className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
               >
                 <option value="">Pilih Karyawan</option>
-                {employees.map((e) => (
-                  <option key={e.id} value={e.id}>
-                    {e.nama}
-                  </option>
-                ))}
+                {/* Admin & HR/PM tidak dinilai KPI (ditolak juga oleh trigger, migrations/0016). */}
+                {employees
+                  .filter((e) => e.role === 'employee' || e.id === existingAssessment?.employeeId)
+                  .map((e) => (
+                    <option key={e.id} value={e.id}>
+                      {e.nama}
+                    </option>
+                  ))}
               </select>
               {errors.employeeId && (
                 <p className="mt-1 text-xs text-destructive">{errors.employeeId.message}</p>

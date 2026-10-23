@@ -13,27 +13,34 @@ import { StatusBadge } from '@/components/common/StatusBadge'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { PROJECT_STATUSES } from '@/constants/statuses'
 import { usePermissions } from '@/data/authStore'
+import { EmployeeDashboard } from '@/features/dashboard/EmployeeDashboard'
 import { useAssessments } from '@/data/repositories/assessments'
 import { useEmployees } from '@/data/repositories/employees'
 import { useProjects } from '@/data/repositories/projects'
 import { DEADLINE_TEXT_CLASS, getDeadlineState } from '@/lib/deadline'
-import { formatDate, formatScore } from '@/lib/format'
+import { formatDate } from '@/lib/format'
 import { averageScore, getRating } from '@/lib/scoring'
 
 export function DashboardPage() {
+  const { isEditor } = usePermissions()
+  return isEditor ? <EditorDashboard /> : <EmployeeDashboard />
+}
+
+function EditorDashboard() {
   const projects = useProjects()
   const employees = useEmployees()
-  // Untuk Karyawan isinya hanya penilaian miliknya (RLS, migrations/0011),
-  // jadi kartu KPI ditampilkan sebagai statistik pribadi, bukan perusahaan.
-  const assessments = useAssessments()
-  const { isEditor } = usePermissions()
+  // Admin & HR/PM tidak dinilai KPI (migrations/0016): statistik KPI hanya
+  // menghitung karyawan ber-role employee.
+  const assessedEmployees = employees.filter((e) => e.role === 'employee')
+  const assessedIds = new Set(assessedEmployees.map((e) => e.id))
+  const assessments = useAssessments().filter((a) => assessedIds.has(a.employeeId))
 
   const ongoingCount = projects.filter((p) => p.status === 'Ongoing').length
 
   const now = new Date()
   const assessmentsThisMonth = assessments.filter((a) => isSameMonth(parseISO(a.createdAt), now))
   const assessedThisMonthIds = new Set(assessmentsThisMonth.map((a) => a.employeeId))
-  const belumDinilai = employees.filter((e) => !assessedThisMonthIds.has(e.id)).length
+  const belumDinilai = assessedEmployees.filter((e) => !assessedThisMonthIds.has(e.id)).length
 
   const scoresByEmployee = new Map<string, number[]>()
   for (const assessment of assessments) {
@@ -44,8 +51,6 @@ export function DashboardPage() {
   const topPerformerCount = [...scoresByEmployee.values()].filter(
     (scores) => getRating(averageScore(scores)) === 'Top Performer',
   ).length
-
-  const latestOwn = [...assessments].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]
 
   const avgSkorKpi = averageScore(assessments.map((a) => a.totalScore))
   const avgRating = getRating(avgSkorKpi)
@@ -78,45 +83,24 @@ export function DashboardPage() {
           icon={Users}
           iconClassName="bg-purple-500/10 text-purple-600"
         />
-        {isEditor ? (
-          <>
-            <StatCard
-              label="KPI Dinilai Bulan Ini"
-              value={assessmentsThisMonth.length}
-              subtitle={`${belumDinilai} belum dinilai`}
-              icon={BarChart3}
-              iconClassName="bg-emerald-500/10 text-emerald-600"
-            />
-            <StatCard
-              label="Top Performer"
-              value={topPerformerCount}
-              subtitle="Skor >= 90"
-              icon={Trophy}
-              iconClassName="bg-amber-500/10 text-amber-600"
-            />
-          </>
-        ) : (
-          <>
-            <StatCard
-              label="Penilaian KPI Saya"
-              value={assessments.length}
-              subtitle={latestOwn ? `Terakhir: ${latestOwn.periode}` : 'Belum pernah dinilai'}
-              icon={BarChart3}
-              iconClassName="bg-emerald-500/10 text-emerald-600"
-            />
-            <StatCard
-              label="Skor Terakhir Saya"
-              value={latestOwn ? formatScore(latestOwn.totalScore) : '-'}
-              subtitle={latestOwn ? latestOwn.rating : 'Belum ada penilaian'}
-              icon={Trophy}
-              iconClassName="bg-amber-500/10 text-amber-600"
-            />
-          </>
-        )}
+        <StatCard
+          label="KPI Dinilai Bulan Ini"
+          value={assessmentsThisMonth.length}
+          subtitle={`${belumDinilai} belum dinilai`}
+          icon={BarChart3}
+          iconClassName="bg-emerald-500/10 text-emerald-600"
+        />
+        <StatCard
+          label="Top Performer"
+          value={topPerformerCount}
+          subtitle="Skor >= 90"
+          icon={Trophy}
+          iconClassName="bg-amber-500/10 text-amber-600"
+        />
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <DataCard title={isEditor ? 'Rata-rata Skor KPI' : 'Rata-rata Skor KPI Saya'}>
+        <DataCard title="Rata-rata Skor KPI">
           <div className="flex flex-col items-center gap-3 py-2">
             <GaugeChart value={avgSkorKpi} />
             <RatingBadge rating={avgRating} />

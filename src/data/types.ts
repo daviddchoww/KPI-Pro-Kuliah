@@ -33,6 +33,9 @@ export interface Employee {
   role: Role;
   tanggalBergabung: string;  // YYYY-MM-DD
   authUserId: string | null; // -> auth.users.id, null bila belum ada akun login
+  // Diisi sendiri oleh pemilik akun lewat halaman Profil (migrations/0016).
+  telepon?: string;
+  fotoPath?: string | null;  // path di bucket privat "avatars": <employee_id>/<file>
 }
 
 export interface Project {

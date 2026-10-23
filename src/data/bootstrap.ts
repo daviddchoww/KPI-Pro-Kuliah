@@ -56,7 +56,8 @@ async function uploadAll(data: SeedData): Promise<void> {
 // Kolom email (employees) & user_email (audit_log) tidak bisa di-SELECT oleh
 // role authenticated (migrations/0008), jadi select('*') akan ditolak. Kolom
 // dipilih eksplisit, lalu email diisi dari RPC yang hanya menjawab Admin/HR-PM.
-const EMPLOYEE_PUBLIC_COLUMNS = 'id, nama, posisi, departemen, role, tanggal_bergabung, auth_user_id'
+const EMPLOYEE_PUBLIC_COLUMNS =
+  'id, nama, posisi, departemen, role, tanggal_bergabung, auth_user_id, telepon, foto_path'
 
 const DATA_PARTS = 11
 
