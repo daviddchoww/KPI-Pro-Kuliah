@@ -6,7 +6,21 @@
 
 ---
 
-## SESI 2026-10-21 — status terbaru (menggantikan bagian 2026-10-20 di bawah)
+## SESI 2026-10-23 — QC per role (terbaru)
+
+- **QC end-to-end ke Supabase asli** (login Admin/HR/Karyawan demo, isi data sebagai Admin → cek di Karyawan, uji penolakan RLS): 92/94 lulus; 2 gagal = bug retry, sudah diperbaiki. Data uji `QC-TEST` sudah dibersihkan.
+- **Diperbaiki & live** (commit `2698a9c`, deploy `kpi-jay33bsx0-hgv8` READY di https://kpi-pro-nu.vercel.app):
+  - Role basi setelah logout→login akun lain di tab yang sama (cache `loadInitialData` dibuang saat `SIGNED_OUT`).
+  - Retry antrean ("Coba lagi") pakai `upsert(..., { ignoreDuplicates: true })` — upsert biasa ditolak di `employees`/`audit_log` karena kolom email dicabut dari SELECT (0008), antrean macet & app berhenti memuat data server.
+  - Edit karyawan tidak lagi mengirim `auth_user_id` (bisa memutus tautan akun yang baru sign up).
+  - Error bobot/progress kosong di form Tahapan, kontribusi dijepit 0–100, tanggal default Man Hour pakai tanggal lokal.
+- **Temuan belum dikerjakan (menunggu keputusan user):** tidak ada tombol hapus project/karyawan/penilaian/man hour; sign up publik otomatis dapat akses baca semua KPI; Admin bisa menurunkan role dirinya sendiri (termasuk Admin terakhir); kriteria yang dihapus tampil "Kriteria tidak ditemukan" di penilaian lama; Dashboard menghitung Admin/HR sebagai karyawan; localStorage tetap menyimpan data setelah logout.
+- Deploy dari Claude ditolak auto-mode classifier → user menjalankan sendiri pakai `! cd <folder salinan> && npx vercel@latest deploy --prod --yes`.
+- Belum: cek tampilan UI per role lewat browser (butuh user login sendiri di Chrome).
+
+---
+
+## SESI 2026-10-21 — status sebelumnya
 
 ### Selesai & live
 - **Migrasi 0008 sudah dijalankan** ke Supabase (`KPI Project`, ref `ifqprxfyfdadkohrslak`) via MCP. Email karyawan/audit disembunyikan dari role Karyawan.
