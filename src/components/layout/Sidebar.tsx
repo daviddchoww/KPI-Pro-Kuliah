@@ -83,7 +83,7 @@ export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
       )}
     >
       <div className="flex h-16 items-center gap-2 px-4">
-        <BrandLogo className="size-8" />
+        <BrandLogo variant="onDark" className="size-8" />
         <span className={cn('text-sm font-bold leading-tight', collapsed && 'md:hidden')}>
           {APP_NAME}
         </span>

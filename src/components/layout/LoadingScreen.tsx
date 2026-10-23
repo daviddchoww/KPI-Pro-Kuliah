@@ -49,7 +49,10 @@ export function LoadingScreen({ stage }: LoadingScreenProps) {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-slate-950 via-slate-900 to-blue-950 px-4 text-white">
-      <BrandLogo className="mb-4 size-16 rounded-xl p-1 shadow-[0_0_24px_rgba(56,189,248,0.35)]" />
+      <BrandLogo
+        variant="onDark"
+        className="mb-4 size-20 drop-shadow-[0_0_18px_rgba(56,189,248,0.35)]"
+      />
       <p className="text-xs font-semibold uppercase tracking-[0.25em] text-sky-300/80">
         {APP_NAME}
       </p>

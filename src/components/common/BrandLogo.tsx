@@ -1,20 +1,21 @@
 import { cn } from '@/lib/cn'
 
 interface BrandLogoProps {
+  /**
+   * `default` untuk latar terang. `onDark` untuk latar gelap (sidebar, layar
+   * loading): warna biru tua di logo dicerahkan supaya tulisan "ISTA" tetap
+   * terbaca. Keduanya PNG transparan hasil olahan dari logo asli.
+   */
+  variant?: 'default' | 'onDark'
   className?: string
 }
 
-/**
- * Logo Vista (public/logo-vista.jpg). File aslinya berlatar putih, jadi selalu
- * diberi kotak putih membulat supaya rapi juga di atas latar gelap
- * (sidebar, layar loading). Ukuran diatur lewat className, mis. `size-8`.
- */
-export function BrandLogo({ className }: BrandLogoProps) {
+export function BrandLogo({ variant = 'default', className }: BrandLogoProps) {
   return (
     <img
-      src="/logo-vista.jpg"
+      src={variant === 'onDark' ? '/logo-vista-light.png' : '/logo-vista.png'}
       alt="Logo Vista"
-      className={cn('shrink-0 rounded-md bg-white object-contain p-0.5', className)}
+      className={cn('shrink-0 object-contain', className)}
     />
   )
 }
