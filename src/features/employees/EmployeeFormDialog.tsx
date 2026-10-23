@@ -14,7 +14,7 @@ const employeeSchema = z.object({
   email: z.string().trim().min(1, 'Email wajib diisi').email('Format email tidak valid'),
   posisi: z.string().trim(),
   departemen: z.string().trim(),
-  role: z.enum(['pending', 'employee', 'manager', 'admin']),
+  role: z.enum(['employee', 'manager', 'admin']),
   tanggalBergabung: z.string(),
 });
 
@@ -110,9 +110,15 @@ export function EmployeeFormDialog({ open, onOpenChange, employee }: EmployeeFor
           <input
             id="employee-email"
             type="email"
+            // Email karyawan yang sudah ada hanya boleh diubah Admin
+            // (dikunci juga di database, migrations/0012).
+            readOnly={isEdit && !isAdmin}
             {...register('email')}
-            className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground read-only:bg-muted read-only:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           />
+          {isEdit && !isAdmin && (
+            <p className="mt-1 text-xs text-muted-foreground">Hanya Admin yang boleh mengubah email.</p>
+          )}
           {errors.email && <p className="mt-1 text-xs text-destructive">{errors.email.message}</p>}
         </div>
 
@@ -150,9 +156,6 @@ export function EmployeeFormDialog({ open, onOpenChange, employee }: EmployeeFor
                 {...register('role')}
                 className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
               >
-                {employee?.role === 'pending' && (
-                  <option value="pending">Menunggu Persetujuan</option>
-                )}
                 <option value="employee">Karyawan</option>
                 <option value="manager">HR/PM</option>
                 <option value="admin">Admin</option>

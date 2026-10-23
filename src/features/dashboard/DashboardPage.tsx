@@ -5,22 +5,28 @@ import { Link } from 'react-router-dom'
 import { DataCard } from '@/components/common/DataCard'
 import { EmptyState } from '@/components/common/EmptyState'
 import { GaugeChart } from '@/components/common/GaugeChart'
+import { OverdueBadge } from '@/components/common/OverdueBadge'
 import { ProgressBar } from '@/components/common/ProgressBar'
 import { RatingBadge } from '@/components/common/RatingBadge'
 import { StatCard } from '@/components/common/StatCard'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { PROJECT_STATUSES } from '@/constants/statuses'
+import { usePermissions } from '@/data/authStore'
 import { useAssessments } from '@/data/repositories/assessments'
 import { useEmployees } from '@/data/repositories/employees'
 import { useProjects } from '@/data/repositories/projects'
-import { formatDate } from '@/lib/format'
+import { DEADLINE_TEXT_CLASS, getDeadlineState } from '@/lib/deadline'
+import { formatDate, formatScore } from '@/lib/format'
 import { averageScore, getRating } from '@/lib/scoring'
 
 export function DashboardPage() {
   const projects = useProjects()
   const employees = useEmployees()
+  // Untuk Karyawan isinya hanya penilaian miliknya (RLS, migrations/0011),
+  // jadi kartu KPI ditampilkan sebagai statistik pribadi, bukan perusahaan.
   const assessments = useAssessments()
+  const { isEditor } = usePermissions()
 
   const ongoingCount = projects.filter((p) => p.status === 'Ongoing').length
 
@@ -38,6 +44,8 @@ export function DashboardPage() {
   const topPerformerCount = [...scoresByEmployee.values()].filter(
     (scores) => getRating(averageScore(scores)) === 'Top Performer',
   ).length
+
+  const latestOwn = [...assessments].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]
 
   const avgSkorKpi = averageScore(assessments.map((a) => a.totalScore))
   const avgRating = getRating(avgSkorKpi)
@@ -70,24 +78,45 @@ export function DashboardPage() {
           icon={Users}
           iconClassName="bg-purple-500/10 text-purple-600"
         />
-        <StatCard
-          label="KPI Dinilai Bulan Ini"
-          value={assessmentsThisMonth.length}
-          subtitle={`${belumDinilai} belum dinilai`}
-          icon={BarChart3}
-          iconClassName="bg-emerald-500/10 text-emerald-600"
-        />
-        <StatCard
-          label="Top Performer"
-          value={topPerformerCount}
-          subtitle="Skor >= 90"
-          icon={Trophy}
-          iconClassName="bg-amber-500/10 text-amber-600"
-        />
+        {isEditor ? (
+          <>
+            <StatCard
+              label="KPI Dinilai Bulan Ini"
+              value={assessmentsThisMonth.length}
+              subtitle={`${belumDinilai} belum dinilai`}
+              icon={BarChart3}
+              iconClassName="bg-emerald-500/10 text-emerald-600"
+            />
+            <StatCard
+              label="Top Performer"
+              value={topPerformerCount}
+              subtitle="Skor >= 90"
+              icon={Trophy}
+              iconClassName="bg-amber-500/10 text-amber-600"
+            />
+          </>
+        ) : (
+          <>
+            <StatCard
+              label="Penilaian KPI Saya"
+              value={assessments.length}
+              subtitle={latestOwn ? `Terakhir: ${latestOwn.periode}` : 'Belum pernah dinilai'}
+              icon={BarChart3}
+              iconClassName="bg-emerald-500/10 text-emerald-600"
+            />
+            <StatCard
+              label="Skor Terakhir Saya"
+              value={latestOwn ? formatScore(latestOwn.totalScore) : '-'}
+              subtitle={latestOwn ? latestOwn.rating : 'Belum ada penilaian'}
+              icon={Trophy}
+              iconClassName="bg-amber-500/10 text-amber-600"
+            />
+          </>
+        )}
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <DataCard title="Rata-rata Skor KPI">
+        <DataCard title={isEditor ? 'Rata-rata Skor KPI' : 'Rata-rata Skor KPI Saya'}>
           <div className="flex flex-col items-center gap-3 py-2">
             <GaugeChart value={avgSkorKpi} />
             <RatingBadge rating={avgRating} />
@@ -134,7 +163,9 @@ export function DashboardPage() {
               >
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium text-foreground">{project.nama}</p>
-                  <p className="text-xs text-muted-foreground">Deadline: {formatDate(project.deadline)}</p>
+                  <p className={`text-xs ${DEADLINE_TEXT_CLASS[getDeadlineState(project.deadline, project.status)]}`}>
+                    Deadline: {formatDate(project.deadline)}
+                  </p>
                 </div>
                 <div className="flex items-center gap-3 sm:w-48">
                   <ProgressBar value={project.completionRate} className="flex-1" />
@@ -142,7 +173,10 @@ export function DashboardPage() {
                     {project.completionRate}%
                   </span>
                 </div>
-                <StatusBadge status={project.status} />
+                <div className="flex items-center gap-2">
+                  <OverdueBadge project={project} />
+                  <StatusBadge status={project.status} />
+                </div>
               </Link>
             ))}
           </div>

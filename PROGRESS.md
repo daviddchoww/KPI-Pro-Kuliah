@@ -6,7 +6,16 @@
 
 ---
 
-## SESI 2026-10-23 — QC per role (terbaru)
+## SESI 2026-10-23 (lanjutan) — perbaikan keamanan & bug dari laporan QA (terbaru)
+
+- **Migrasi baru `0010`–`0015`** (lihat komentar tiap file): `0010_signup_requests` (akun baru selalu masuk antrean, klaim email butuh keputusan Admin via RPC `approve_signup`/`reject_signup`, role `pending` dihapus), `0011_kpi_privacy_and_assessor` (Karyawan hanya baca KPI sendiri, penilai otomatis via trigger, hapus KPI khusus Admin, unique karyawan+periode, RPC `get_kpi_ranking`), `0012_employee_column_guard` (role/email/auth_user_id & baris Admin hanya bisa diubah Admin), `0013_audit_log_triggers` (audit ditulis trigger DB, immutable, dibaca editor saja, diff KPI per kriteria), `0014_data_constraints` (tanggal project, Done=100%, skor_maks=100), `0015_function_hardening` (revoke EXECUTE dari anon/PUBLIC).
+- Diuji di DB production dalam transaksi ROLLBACK: 24 skenario sesuai harapan.
+- Edge Function `supabase/functions/delete-auth-user` (hapus akun Auth; hanya Admin, hanya akun tanpa baris employees).
+- Tombol **"Reset ke Data Awal" dihapus**: bertentangan dengan audit log yang tidak boleh dihapus, dan menghapus baris employees Admin yang sedang login (tautan akun seed `auth_user_id` null → semua akun terkunci).
+- Frontend: audit tidak lagi ditulis browser (`lib/audit.ts` dihapus; `lib/auditRefresh.ts` mengambil ulang riwayat setelah tulisan sukses), antrean persetujuan dengan pilihan tautkan/karyawan baru/tolak + konfirmasi, ranking Karyawan tanpa skor, dashboard pribadi untuk Karyawan, badge "Terlambat" & warna deadline, validasi tanggal project, Done→100%, PIC hanya anggota tim, hapus penilaian (Admin), cegah duplikat periode, skor 1 desimal, badge kategori di semua item, label Aktif/Nonaktif untuk Karyawan, password min 8, terjemahan error Supabase.
+- **Status penerapan:** lihat bagian bawah sesi ini / commit terkait (migrasi + deploy harus bersamaan karena versi lama menulis audit_log dari browser).
+
+## SESI 2026-10-23 — QC per role
 
 - **QC end-to-end ke Supabase asli** (login Admin/HR/Karyawan demo, isi data sebagai Admin → cek di Karyawan, uji penolakan RLS): 92/94 lulus; 2 gagal = bug retry, sudah diperbaiki. Data uji `QC-TEST` sudah dibersihkan.
 - **Diperbaiki & live** (commit `2698a9c`, deploy `kpi-jay33bsx0-hgv8` READY di https://kpi-pro-nu.vercel.app):

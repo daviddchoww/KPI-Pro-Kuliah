@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom'
 import { Avatar } from '@/components/common/Avatar'
 import { RoleBadge } from '@/components/common/RoleBadge'
-import { usePermissions } from '@/data/authStore'
+import { useCurrentEmployee, usePermissions } from '@/data/authStore'
 import { useEmployeeAverageScore } from '@/data/repositories/assessments'
 import type { Employee } from '@/data/types'
+import { formatScore } from '@/lib/format'
 
 interface EmployeeCardProps {
   employee: Employee
@@ -12,6 +13,9 @@ interface EmployeeCardProps {
 export function EmployeeCard({ employee }: EmployeeCardProps) {
   const avgScore = useEmployeeAverageScore(employee.id)
   const { isEditor } = usePermissions()
+  const currentEmployee = useCurrentEmployee()
+  // Skor KPI hanya untuk Admin/HR-PM dan pemiliknya (RLS migrations/0011).
+  const canSeeKpi = isEditor || currentEmployee?.id === employee.id
 
   return (
     <Link
@@ -31,9 +35,11 @@ export function EmployeeCard({ employee }: EmployeeCardProps) {
           <p className="truncate text-xs text-muted-foreground">{employee.email}</p>
         )}
       </div>
-      <div className="flex size-14 shrink-0 items-center justify-center rounded-full border-2 border-primary text-lg font-bold text-primary">
-        {avgScore === null ? '-' : Math.round(avgScore)}
-      </div>
+      {canSeeKpi && (
+        <div className="flex size-14 shrink-0 items-center justify-center rounded-full border-2 border-primary text-base font-bold text-primary">
+          {avgScore === null ? '-' : formatScore(avgScore)}
+        </div>
+      )}
     </Link>
   )
 }

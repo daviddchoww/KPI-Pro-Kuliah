@@ -5,8 +5,13 @@ import { z } from 'zod'
 import { RatingBadge } from '@/components/common/RatingBadge'
 import { ScoreSlider } from '@/components/common/ScoreSlider'
 import { PageHeader } from '@/components/layout/PageHeader'
-import { usePermissions } from '@/data/authStore'
-import { createAssessment, updateAssessment, useAssessment } from '@/data/repositories/assessments'
+import { useCurrentEmployee, usePermissions } from '@/data/authStore'
+import {
+  createAssessment,
+  isPeriodeTaken,
+  updateAssessment,
+  useAssessment,
+} from '@/data/repositories/assessments'
 import { useCriteria } from '@/data/repositories/criteria'
 import { useEmployees } from '@/data/repositories/employees'
 import { useProjects } from '@/data/repositories/projects'
@@ -22,7 +27,6 @@ const scoreSchema = z.object({
 
 const assessmentSchema = z.object({
   employeeId: z.string().min(1, 'Pilih karyawan yang dinilai'),
-  penilaiId: z.string().min(1, 'Pilih penilai'),
   periode: z.string().trim().min(1, 'Periode wajib diisi'),
   projectId: z.string(),
   scores: z.array(scoreSchema),
@@ -56,6 +60,7 @@ export function KpiFormPage() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const { isEditor } = usePermissions()
+  const currentEmployee = useCurrentEmployee()
   const editId = searchParams.get('editId')
   const prefillEmployeeId = searchParams.get('employeeId')
 
@@ -63,7 +68,11 @@ export function KpiFormPage() {
   const isEdit = editId !== null && existingAssessment !== undefined
 
   const employees = useEmployees()
-  const managers = employees.filter((e) => e.role === 'manager' || e.role === 'admin')
+  // Penilai = akun yang sedang login, tidak bisa dipilih (dikunci juga oleh
+  // trigger database, migrations/0011). Saat edit, penilai aslinya tetap.
+  const penilai = isEdit
+    ? employees.find((e) => e.id === existingAssessment.penilaiId)
+    : currentEmployee
   const projects = useProjects()
   const allCriteria = useCriteria()
   const activeCriteria = allCriteria.filter((c) => c.aktif)
@@ -81,12 +90,12 @@ export function KpiFormPage() {
     handleSubmit,
     watch,
     setValue,
+    setError,
     formState: { errors },
   } = useForm<AssessmentFormValues>({
     resolver: zodResolver(assessmentSchema),
     defaultValues: {
       employeeId: existingAssessment?.employeeId ?? prefillEmployeeId ?? '',
-      penilaiId: existingAssessment?.penilaiId ?? '',
       periode: existingAssessment?.periode ?? '',
       projectId: existingAssessment?.projectId ?? '',
       scores: initialScores,
@@ -104,9 +113,13 @@ export function KpiFormPage() {
   const softskillMeta = scoreMeta.filter((m) => m.tipe === 'softskill')
 
   function onSubmit(values: AssessmentFormValues) {
+    if (isPeriodeTaken(values.employeeId, values.periode, existingAssessment?.id)) {
+      setError('periode', { message: 'Karyawan ini sudah punya penilaian untuk periode tersebut' })
+      return
+    }
+
     const payload = {
       employeeId: values.employeeId,
-      penilaiId: values.penilaiId,
       periode: values.periode,
       projectId: values.projectId || null,
       scores: values.scores,
@@ -119,7 +132,7 @@ export function KpiFormPage() {
       updateAssessment(existingAssessment.id, payload)
       navigate(`/kpi/${existingAssessment.id}`)
     } else {
-      const created = createAssessment(payload)
+      const created = createAssessment({ ...payload, penilaiId: currentEmployee?.id ?? '' })
       navigate(`/kpi/${created.id}`)
     }
   }
@@ -192,24 +205,13 @@ export function KpiFormPage() {
             </div>
 
             <div>
-              <label htmlFor="kpi-penilai" className="text-sm font-medium text-foreground">
-                Penilai (HR/PM)
-              </label>
-              <select
-                id="kpi-penilai"
-                {...register('penilaiId')}
-                className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-              >
-                <option value="">Pilih Penilai</option>
-                {managers.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.nama}
-                  </option>
-                ))}
-              </select>
-              {errors.penilaiId && (
-                <p className="mt-1 text-xs text-destructive">{errors.penilaiId.message}</p>
-              )}
+              <p className="text-sm font-medium text-foreground">Penilai</p>
+              <div className="mt-1 w-full rounded-md border border-border bg-muted px-3 py-2 text-sm text-muted-foreground">
+                {penilai?.nama ?? '-'}
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {isEdit ? 'Penilai asli tidak berubah saat diedit.' : 'Otomatis: akun yang sedang login.'}
+              </p>
             </div>
 
             <div>

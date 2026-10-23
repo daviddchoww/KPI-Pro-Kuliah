@@ -1,5 +1,18 @@
-// 'pending' = akun hasil Sign Up yang belum disetujui Admin (tidak bisa membaca data apa pun).
-export type Role = 'pending' | 'employee' | 'manager' | 'admin';
+export type Role = 'employee' | 'manager' | 'admin';
+
+/**
+ * Akun hasil Sign Up yang menunggu keputusan Admin (tabel signup_requests,
+ * migrations/0010). `matchedEmployeeId` = karyawan yang emailnya sama dan
+ * belum punya akun — hanya klaim, belum ditautkan.
+ */
+export interface SignupRequest {
+  id: string;
+  authUserId: string;
+  email: string;
+  nama: string;
+  matchedEmployeeId: string | null;
+  createdAt: string;
+}
 
 export type ProjectStatus =
   | 'Planning' | 'Ongoing' | 'Review'

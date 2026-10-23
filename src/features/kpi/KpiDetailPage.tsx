@@ -1,13 +1,15 @@
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Trash2 } from 'lucide-react'
+import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AuditLogCard } from '@/components/common/AuditLogCard'
 import { Avatar } from '@/components/common/Avatar'
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { DataCard } from '@/components/common/DataCard'
 import { EmptyState } from '@/components/common/EmptyState'
 import { ProgressBar } from '@/components/common/ProgressBar'
 import { RatingBadge } from '@/components/common/RatingBadge'
 import { usePermissions } from '@/data/authStore'
-import { useAssessment } from '@/data/repositories/assessments'
+import { deleteAssessment, useAssessment } from '@/data/repositories/assessments'
 import { useAuditLogByEntity } from '@/data/repositories/auditLog'
 import { useCriteria } from '@/data/repositories/criteria'
 import { useEmployee } from '@/data/repositories/employees'
@@ -22,7 +24,8 @@ export function KpiDetailPage() {
   const penilai = useEmployee(assessment?.penilaiId)
   const allCriteria = useCriteria()
   const auditLog = useAuditLogByEntity('KpiAssessment', id)
-  const { isEditor } = usePermissions()
+  const { isEditor, isAdmin } = usePermissions()
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
 
   if (!assessment) {
     return (
@@ -66,14 +69,26 @@ export function KpiDetailPage() {
             <p className="mt-1 text-sm text-muted-foreground">Periode: {assessment.periode}</p>
           </div>
         </div>
-        {isEditor && (
-          <Link
-            to={`/kpi/new?editId=${assessment.id}`}
-            className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
-          >
-            Edit
-          </Link>
-        )}
+        <div className="flex shrink-0 gap-2">
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => setConfirmDeleteOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border px-4 py-2 text-sm font-medium text-destructive hover:bg-destructive/10"
+            >
+              <Trash2 className="size-4" />
+              Hapus
+            </button>
+          )}
+          {isEditor && (
+            <Link
+              to={`/kpi/new?editId=${assessment.id}`}
+              className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
+            >
+              Edit
+            </Link>
+          )}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -191,6 +206,17 @@ export function KpiDetailPage() {
       )}
 
       <AuditLogCard auditLog={auditLog} className="mt-6" />
+
+      <ConfirmDialog
+        open={confirmDeleteOpen}
+        onOpenChange={setConfirmDeleteOpen}
+        title={`Hapus penilaian ${employee?.nama ?? ''} periode ${assessment.periode}?`}
+        description="Penilaian dihapus permanen dan tercatat di riwayat perubahan. Tindakan ini tidak dapat dibatalkan."
+        onConfirm={() => {
+          deleteAssessment(assessment.id)
+          navigate('/kpi', { replace: true })
+        }}
+      />
     </>
   )
 }

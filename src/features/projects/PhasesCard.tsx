@@ -54,6 +54,8 @@ export function PhasesCard({ project }: PhasesCardProps) {
     register,
     handleSubmit,
     reset,
+    watch,
+    setValue,
     formState: { errors },
   } = useForm<PhaseFormValues>({
     resolver: zodResolver(phaseSchema),
@@ -75,6 +77,14 @@ export function PhasesCard({ project }: PhasesCardProps) {
         : emptyValues(),
     )
   }, [formOpen, editingPhase, reset])
+
+  const watchedStatus = watch('status')
+  const watchedProgress = watch('progress')
+  // PIC hanya dari anggota tim project ini (plus PIC lama kalau ia sudah
+  // bukan anggota, supaya data yang ada tidak hilang dari dropdown).
+  const picOptions = employees.filter(
+    (e) => project.memberIds.includes(e.id) || e.id === editingPhase?.picId,
+  )
 
   const totalBobot = phases.reduce((sum, p) => sum + p.bobot, 0)
   const weightedProgress = computePhaseProgress(phases)
@@ -99,7 +109,8 @@ export function PhasesCard({ project }: PhasesCardProps) {
       nama: values.nama,
       status: values.status,
       bobot: values.bobot,
-      progress: values.progress,
+      // "Done" berarti selesai 100% (dikunci juga di database, migrations/0014).
+      progress: values.status === 'Done' ? 100 : values.progress,
       deadline: values.deadline || null,
       picId: values.picId || null,
     }
@@ -162,7 +173,11 @@ export function PhasesCard({ project }: PhasesCardProps) {
               </label>
               <select
                 id="phase-status"
-                {...register('status')}
+                {...register('status', {
+                  onChange: (e) => {
+                    if (e.target.value === 'Done') setValue('progress', 100)
+                  },
+                })}
                 className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
               >
                 {PHASE_STATUSES.map((s) => (
@@ -182,12 +197,17 @@ export function PhasesCard({ project }: PhasesCardProps) {
                 className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
               >
                 <option value="">Pilih PIC</option>
-                {employees.map((e) => (
+                {picOptions.map((e) => (
                   <option key={e.id} value={e.id}>
                     {e.nama}
                   </option>
                 ))}
               </select>
+              {picOptions.length === 0 && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Belum ada anggota tim. Tambahkan lewat Edit project.
+                </p>
+              )}
             </div>
           </div>
 
@@ -216,8 +236,22 @@ export function PhasesCard({ project }: PhasesCardProps) {
                 min={0}
                 max={100}
                 {...register('progress', { valueAsNumber: true })}
-                className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                // readOnly, bukan disabled: input disabled dikirim react-hook-form sebagai undefined.
+                readOnly={watchedStatus === 'Done'}
+                className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground read-only:bg-muted read-only:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
               />
+              {watchedStatus === 'Done' && (
+                <p className="mt-1 text-xs text-muted-foreground">Status Done = 100%.</p>
+              )}
+              {watchedStatus !== 'Done' && watchedProgress === 100 && (
+                <button
+                  type="button"
+                  onClick={() => setValue('status', 'Done', { shouldDirty: true })}
+                  className="mt-1 text-left text-xs font-medium text-primary hover:underline"
+                >
+                  Progress 100% — jadikan status Done?
+                </button>
+              )}
               {errors.progress && (
                 <p className="mt-1 text-xs text-destructive">{errors.progress.message}</p>
               )}

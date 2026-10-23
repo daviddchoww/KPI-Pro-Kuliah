@@ -115,12 +115,20 @@ export function CriteriaFormDialog({ open, onOpenChange, criteria }: CriteriaFor
         </div>
 
         <div>
-          <label className="text-sm font-medium text-foreground">Skor maks</label>
+          <label htmlFor="criteria-skor-maks" className="text-sm font-medium text-foreground">
+            Skor maks
+          </label>
           <input
+            id="criteria-skor-maks"
             value={100}
-            disabled
+            readOnly
             className="mt-1 w-full rounded-md border border-border bg-muted px-3 py-2 text-sm text-muted-foreground"
           />
+          {/* Skala penilaian (slider & rumus total skor) selalu 0-100, jadi nilainya
+              dikunci — juga di database (migrations/0014). */}
+          <p className="mt-1 text-xs text-muted-foreground">
+            Skala penilaian tetap 0–100 untuk semua kriteria.
+          </p>
         </div>
 
         <div className="flex justify-end gap-2 pt-2">

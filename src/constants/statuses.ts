@@ -14,7 +14,6 @@ export const PHASE_STATUSES: PhaseStatus[] = ['Not Started', 'In Progress', 'Don
 export const ROLES: Role[] = ['employee', 'manager', 'admin'];
 
 export const ROLE_LABELS: Record<Role, string> = {
-  pending: 'Menunggu Persetujuan',
   employee: 'Karyawan',
   manager: 'HR/PM',
   admin: 'Admin',

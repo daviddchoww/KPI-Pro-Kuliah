@@ -22,6 +22,15 @@ const projectSchema = z.object({
   issueHandling: z.number().min(0).max(100),
   completionRate: z.number().min(0).max(100),
   memberIds: z.array(z.string()),
+}).superRefine((values, ctx) => {
+  // Format YYYY-MM-DD bisa dibandingkan sebagai teks. Aturan sama dengan
+  // check constraint di database (migrations/0014).
+  if (values.tanggalMulai && values.tanggalSelesai && values.tanggalSelesai < values.tanggalMulai) {
+    ctx.addIssue({ code: 'custom', path: ['tanggalSelesai'], message: 'Tidak boleh sebelum tanggal mulai' });
+  }
+  if (values.tanggalMulai && values.deadline && values.deadline < values.tanggalMulai) {
+    ctx.addIssue({ code: 'custom', path: ['deadline'], message: 'Tidak boleh sebelum tanggal mulai' });
+  }
 });
 
 type ProjectFormValues = z.infer<typeof projectSchema>;
@@ -218,6 +227,9 @@ export function ProjectFormDialog({ open, onOpenChange, project }: ProjectFormDi
               {...register('tanggalSelesai')}
               className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             />
+            {errors.tanggalSelesai && (
+              <p className="mt-1 text-xs text-destructive">{errors.tanggalSelesai.message}</p>
+            )}
           </div>
           <div>
             <label htmlFor="project-deadline" className="text-sm font-medium text-foreground">
@@ -229,6 +241,7 @@ export function ProjectFormDialog({ open, onOpenChange, project }: ProjectFormDi
               {...register('deadline')}
               className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             />
+            {errors.deadline && <p className="mt-1 text-xs text-destructive">{errors.deadline.message}</p>}
           </div>
         </div>
 

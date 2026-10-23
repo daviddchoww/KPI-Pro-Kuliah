@@ -12,7 +12,7 @@ const signUpSchema = z
   .object({
     nama: z.string().trim().min(1, 'Nama wajib diisi'),
     email: z.string().trim().min(1, 'Email wajib diisi').email('Format email tidak valid'),
-    password: z.string().min(6, 'Password minimal 6 karakter'),
+    password: z.string().min(8, 'Password minimal 8 karakter'),
     konfirmasiPassword: z.string().min(1, 'Konfirmasi password wajib diisi'),
   })
   .refine((values) => values.password === values.konfirmasiPassword, {
@@ -62,9 +62,9 @@ export function SignUpPage() {
           <>
             <h1 className="text-xl font-bold text-foreground">Akun berhasil dibuat</h1>
             <p className="mt-2 text-sm text-muted-foreground">
-              Kalau project ini mewajibkan verifikasi email, cek inbox Anda dan klik link
-              verifikasinya dulu. Akun baru perlu disetujui Admin sebelum bisa melihat data,
-              kecuali email Anda sudah didaftarkan sebagai karyawan.
+              Cek inbox Anda dan klik link verifikasi email (kalau diminta). Setelah itu akun
+              Anda menunggu persetujuan Admin sebelum bisa melihat data — hubungi Admin
+              perusahaan supaya akun Anda ditautkan ke data karyawan yang benar.
             </p>
             <Link
               to="/login"
@@ -77,8 +77,8 @@ export function SignUpPage() {
           <>
             <h1 className="text-xl font-bold text-foreground">Daftar Akun</h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Pakai email yang sama dengan data karyawan Anda supaya role lama otomatis
-              tertaut. Email yang belum terdaftar harus disetujui Admin dulu.
+              Pakai email kerja Anda. Setiap akun baru harus disetujui Admin dulu sebelum
+              bisa melihat data.
             </p>
 
             <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">

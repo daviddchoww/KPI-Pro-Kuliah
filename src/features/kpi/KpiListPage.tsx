@@ -9,6 +9,7 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { usePermissions } from '@/data/authStore'
 import { useAssessments } from '@/data/repositories/assessments'
 import { useEmployees } from '@/data/repositories/employees'
+import { formatScore } from '@/lib/format'
 
 export function KpiListPage() {
   const assessments = useAssessments()
@@ -34,7 +35,11 @@ export function KpiListPage() {
     <>
       <PageHeader
         title="KPI Karyawan"
-        subtitle="Penilaian performa karyawan oleh manager"
+        subtitle={
+          isEditor
+            ? 'Penilaian performa karyawan oleh manager'
+            : 'Penilaian KPI Anda (penilaian karyawan lain bersifat rahasia)'
+        }
         action={
           isEditor && (
             <Link
@@ -75,9 +80,10 @@ export function KpiListPage() {
                 </p>
               </div>
               <span className="shrink-0 text-2xl font-bold text-foreground">
-                {Math.round(assessment.totalScore)}
+                {formatScore(assessment.totalScore)}
               </span>
-              {assessment.totalScore >= 90 && <RatingBadge rating="Top Performer" />}
+              <RatingBadge rating={assessment.rating} />
+
             </Link>
           ))}
         </div>

@@ -1,5 +1,6 @@
 import { Plus, Users } from 'lucide-react'
 import { useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { EmptyState } from '@/components/common/EmptyState'
 import { SearchInput } from '@/components/common/SearchInput'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -14,6 +15,8 @@ export function EmployeeListPage() {
   const { isEditor, isAdmin } = usePermissions()
   const [search, setSearch] = useState('')
   const [formOpen, setFormOpen] = useState(false)
+  // Dikirim EmployeeDetailPage kalau karyawan terhapus tapi akun login-nya gagal dihapus.
+  const warning = (useLocation().state as { warning?: string } | null)?.warning
 
   const query = search.trim().toLowerCase()
   const filtered = employees.filter(
@@ -41,6 +44,12 @@ export function EmployeeListPage() {
           )
         }
       />
+
+      {warning && (
+        <p className="mb-4 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-700">
+          {warning}
+        </p>
+      )}
 
       {isAdmin && <PendingApprovalCard />}
 

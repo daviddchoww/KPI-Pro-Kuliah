@@ -42,19 +42,9 @@ export function useCurrentEmployee(): Employee | null {
   )
 }
 
-/**
- * Versi non-hook untuk dipakai di luar komponen React (mis. lib/audit.ts
- * yang dipanggil dari repository, bukan dari render).
- */
-export function getCurrentUserEmail(): string {
-  // Email dari sesi login, bukan dari baris employees: untuk Karyawan kolom
-  // email di sana sengaja kosong (disembunyikan di database).
-  return useAuthStore.getState().session?.user.email ?? 'system'
-}
-
 export interface Permissions {
   role: Role | null
-  /** Admin: akses penuh + kewenangan sensitif (reset data, ubah role, hapus karyawan). */
+  /** Admin: akses penuh + kewenangan sensitif (ubah role/email, hapus karyawan & penilaian). */
   isAdmin: boolean
   /** Admin atau HR/PM: boleh membuat/mengubah/menghapus data (selain area khusus Admin). */
   isEditor: boolean

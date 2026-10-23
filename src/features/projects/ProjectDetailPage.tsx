@@ -5,6 +5,7 @@ import { AuditLogCard } from '@/components/common/AuditLogCard'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { DataCard } from '@/components/common/DataCard'
 import { EmptyState } from '@/components/common/EmptyState'
+import { OverdueBadge } from '@/components/common/OverdueBadge'
 import { StatCard } from '@/components/common/StatCard'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import { useAuditLogByEntity } from '@/data/repositories/auditLog'
@@ -14,6 +15,7 @@ import { ManHourCard } from '@/features/projects/ManHourCard'
 import { PhasesCard } from '@/features/projects/PhasesCard'
 import { ProjectFormDialog } from '@/features/projects/ProjectFormDialog'
 import { TeamCard } from '@/features/projects/TeamCard'
+import { DEADLINE_TEXT_CLASS, getDeadlineState } from '@/lib/deadline'
 import { formatDate } from '@/lib/format'
 
 export function ProjectDetailPage() {
@@ -45,6 +47,7 @@ export function ProjectDetailPage() {
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-2xl font-bold text-foreground">{project.nama}</h1>
               <StatusBadge status={project.status} />
+              <OverdueBadge project={project} />
             </div>
             <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{project.deskripsi}</p>
           </div>
@@ -118,7 +121,9 @@ export function ProjectDetailPage() {
             </div>
             <div className="flex justify-between">
               <dt className="text-muted-foreground">Deadline</dt>
-              <dd className="font-medium text-deadline">{formatDate(project.deadline)}</dd>
+              <dd className={DEADLINE_TEXT_CLASS[getDeadlineState(project.deadline, project.status)]}>
+                {formatDate(project.deadline)}
+              </dd>
             </div>
           </dl>
         </DataCard>

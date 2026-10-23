@@ -26,17 +26,18 @@ export async function signUp(nama: string, email: string, password: string): Pro
 }
 
 /**
- * Role akun yang sedang login, langsung dari database (fungsi
- * current_employee_role, lihat migrations/0004). `null` = tidak punya baris
- * employees (mis. ditolak Admin). `'error'` = gagal dihubungi.
+ * Status akses akun yang sedang login, langsung dari database (fungsi
+ * my_access_status, lihat migrations/0010): role-nya kalau sudah anggota,
+ * `'pending'` kalau masih di antrean Sign Up, `null` kalau tidak terdaftar /
+ * ditolak, `'error'` kalau gagal dihubungi.
  */
-export async function fetchAccessRole(): Promise<Role | null | 'error'> {
-  const { data, error } = await supabase.rpc('current_employee_role')
+export async function fetchAccessRole(): Promise<Role | 'pending' | null | 'error'> {
+  const { data, error } = await supabase.rpc('my_access_status')
   if (error) {
-    console.error('[supabase] Gagal memeriksa role:', toErrorMessage(error))
+    console.error('[supabase] Gagal memeriksa akses:', toErrorMessage(error))
     return 'error'
   }
-  return (data as Role | null) ?? null
+  return (data as Role | 'pending' | null) ?? null
 }
 
 export async function signOut(): Promise<void> {

@@ -1,10 +1,13 @@
 import { useShallow } from 'zustand/react/shallow';
-import { logChange, logCreate, syncAuditLog } from '@/lib/audit';
 import { averageScore, computeTotalScore, getRating } from '@/lib/scoring';
-import { syncInsert, syncUpdate } from '@/lib/supabaseSync';
+import { syncDelete, syncInsert, syncUpdate } from '@/lib/supabaseSync';
 import { useKpiStore } from '@/data/store';
 import { assessmentToRow } from '@/data/supabaseMappers';
 import type { CriteriaScore, KpiAssessment } from '@/data/types';
+
+// Riwayat perubahan dicatat trigger database (migrations/0013), bukan di sini.
+// Catatan: untuk Karyawan, store hanya berisi penilaian miliknya sendiri
+// (RLS kpi_assessments_read, migrations/0011).
 
 export function useAssessments(): KpiAssessment[] {
   return useKpiStore((s) => s.assessments);
@@ -27,8 +30,26 @@ export function useEmployeeAverageScore(employeeId: string | undefined): number 
   return averageScore(assessments.map((a) => a.totalScore));
 }
 
+function normalizePeriode(periode: string): string {
+  return periode.trim().toLowerCase();
+}
+
+/**
+ * Sudah ada penilaian untuk karyawan + periode ini? Aturannya sama dengan
+ * unique index kpi_assessments_employee_periode_key di database.
+ */
+export function isPeriodeTaken(employeeId: string, periode: string, excludeId?: string): boolean {
+  const target = normalizePeriode(periode);
+  return useKpiStore
+    .getState()
+    .assessments.some(
+      (a) => a.id !== excludeId && a.employeeId === employeeId && normalizePeriode(a.periode) === target,
+    );
+}
+
 export interface CreateAssessmentInput {
   employeeId: string;
+  /** Karyawan yang sedang login. Database juga mengisinya ulang (migrations/0011). */
   penilaiId: string;
   periode: string;
   projectId: string | null;
@@ -42,24 +63,19 @@ export function createAssessment(input: CreateAssessmentInput): KpiAssessment {
   const totalScore = computeTotalScore(input.scores);
   const assessment: KpiAssessment = {
     ...input,
+    periode: input.periode.trim(),
     id: crypto.randomUUID(),
     totalScore,
     rating: getRating(totalScore),
     createdAt: new Date().toISOString(),
   };
-  const entry = logCreate('KpiAssessment', assessment.id, 'Penilaian dibuat');
-
-  useKpiStore.setState((s) => ({
-    assessments: [...s.assessments, assessment],
-    auditLog: [...s.auditLog, entry],
-  }));
-  syncInsert('kpi_assessments', assessmentToRow(assessment));
-  syncAuditLog([entry]);
+  useKpiStore.setState((s) => ({ assessments: [...s.assessments, assessment] }));
+  void syncInsert('kpi_assessments', assessmentToRow(assessment));
   return assessment;
 }
 
 export type UpdateAssessmentInput = Partial<
-  Omit<KpiAssessment, 'id' | 'createdAt' | 'totalScore' | 'rating'>
+  Omit<KpiAssessment, 'id' | 'createdAt' | 'totalScore' | 'rating' | 'penilaiId'>
 >;
 
 export function updateAssessment(id: string, patch: UpdateAssessmentInput): void {
@@ -68,13 +84,21 @@ export function updateAssessment(id: string, patch: UpdateAssessmentInput): void
 
   const merged = { ...before, ...patch };
   const totalScore = computeTotalScore(merged.scores);
-  const after: KpiAssessment = { ...merged, totalScore, rating: getRating(totalScore) };
-  const changes = logChange('KpiAssessment', id, before, after);
+  const after: KpiAssessment = {
+    ...merged,
+    periode: merged.periode.trim(),
+    totalScore,
+    rating: getRating(totalScore),
+  };
 
   useKpiStore.setState((s) => ({
     assessments: s.assessments.map((a) => (a.id === id ? after : a)),
-    auditLog: [...s.auditLog, ...changes],
   }));
-  syncUpdate('kpi_assessments', id, assessmentToRow(after));
-  syncAuditLog(changes);
+  void syncUpdate('kpi_assessments', id, assessmentToRow(after));
+}
+
+/** Khusus Admin (policy kpi_assessments_delete, migrations/0011). */
+export function deleteAssessment(id: string): void {
+  useKpiStore.setState((s) => ({ assessments: s.assessments.filter((a) => a.id !== id) }));
+  void syncDelete('kpi_assessments', id);
 }

@@ -1,9 +1,10 @@
 import { useShallow } from 'zustand/react/shallow';
-import { logCreate, syncAuditLog } from '@/lib/audit';
 import { syncInsert } from '@/lib/supabaseSync';
 import { useKpiStore } from '@/data/store';
 import { manHourToRow } from '@/data/supabaseMappers';
 import type { ManHourEntry } from '@/data/types';
+
+// Riwayat perubahan dicatat trigger database (migrations/0013), bukan di sini.
 
 export function useManHoursByProject(projectId: string | undefined): ManHourEntry[] {
   return useKpiStore(
@@ -22,13 +23,7 @@ export function createManHour(
   input: Omit<ManHourEntry, 'id' | 'projectId'>,
 ): ManHourEntry {
   const entry: ManHourEntry = { ...input, id: crypto.randomUUID(), projectId };
-  const auditEntry = logCreate('ManHour', entry.id, 'Jam kerja ditambahkan');
-
-  useKpiStore.setState((s) => ({
-    manHours: [...s.manHours, entry],
-    auditLog: [...s.auditLog, auditEntry],
-  }));
-  syncInsert('man_hours', manHourToRow(entry));
-  syncAuditLog([auditEntry]);
+  useKpiStore.setState((s) => ({ manHours: [...s.manHours, entry] }));
+  void syncInsert('man_hours', manHourToRow(entry));
   return entry;
 }

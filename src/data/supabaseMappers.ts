@@ -7,6 +7,7 @@ import type {
   ManHourEntry,
   Project,
   ProjectPhase,
+  SignupRequest,
 } from '@/data/types'
 
 // Tabel Supabase pakai snake_case; fungsi di sini menerjemahkan ke/dari
@@ -308,15 +309,22 @@ export function auditLogFromRow(row: AuditLogRow): AuditLog {
   }
 }
 
-export function auditLogToRow(log: AuditLog): AuditLogRow {
+interface SignupRequestRow {
+  id: string
+  auth_user_id: string
+  email: string
+  nama: string
+  matched_employee_id: string | null
+  created_at: string
+}
+
+export function signupRequestFromRow(row: SignupRequestRow): SignupRequest {
   return {
-    id: log.id,
-    entitas: log.entitas,
-    entitas_id: log.entitasId,
-    user_email: log.userEmail,
-    waktu: log.waktu,
-    field_diubah: log.fieldDiubah,
-    nilai_lama: log.nilaiLama,
-    nilai_baru: log.nilaiBaru,
+    id: row.id,
+    authUserId: row.auth_user_id,
+    email: row.email,
+    nama: row.nama,
+    matchedEmployeeId: row.matched_employee_id,
+    createdAt: row.created_at,
   }
 }

@@ -1,4 +1,5 @@
 import { useKpiStore } from '@/data/store'
+import { scheduleAuditRefresh } from '@/lib/auditRefresh'
 import { supabase } from '@/lib/supabaseClient'
 import { toErrorMessage } from '@/lib/supabaseError'
 
@@ -6,12 +7,13 @@ import { toErrorMessage } from '@/lib/supabaseError'
  * Store lokal (Zustand, di-persist ke localStorage) tetap jadi sumber data
  * untuk semua komponen — fungsi di sini cuma menulis perubahan yang sama ke
  * Supabase di belakang layar (fire-and-forget) supaya datanya bisa diakses
- * lintas device. UI tidak diblokir menunggu jaringan.
+ * lintas device. UI tidak diblokir menunggu jaringan; yang butuh menunggu
+ * (mis. hapus karyawan lalu hapus akun Auth-nya) bisa `await` hasilnya.
  *
  * Kalau tulisan gagal, operasinya disimpan ke `syncQueue` (ikut di-persist ke
  * localStorage) supaya bisa dicoba ulang lewat tombol "Coba lagi" di banner,
  * dan supaya reload berikutnya tidak diam-diam menimpa perubahan yang belum
- * sempat terkirim dengan data lama dari server (lihat App.tsx).
+ * sempat terkirim dengan data lama dari server (lihat RequireAuth.tsx).
  */
 
 export type TableName =
@@ -22,6 +24,8 @@ export type TableName =
   | 'contributions'
   | 'kpi_criteria'
   | 'kpi_assessments'
+  // Hanya untuk antrean lama yang masih tersimpan di localStorage: audit_log
+  // tidak lagi ditulis dari browser (migrations/0013) dan item itu dibuang.
   | 'audit_log'
 
 // Bentuk sebelum diberi `id` antrean — dipisah dari SyncQueueItem karena
@@ -49,36 +53,41 @@ function reportFailure(
   useKpiStore.getState().setSyncStatus('error', message)
 }
 
-export function syncInsert(table: TableName, rows: object | object[]): void {
+/** `true` kalau tersimpan di Supabase. */
+export function syncInsert(table: TableName, rows: object | object[]): Promise<boolean> {
   const rowsArray = Array.isArray(rows) ? rows : [rows]
-  void supabase
-    .from(table)
-    .insert(rows as never)
-    .then(({ error }) => {
-      if (error) reportFailure('insert ke', table, error, { table, op: 'insert', rows: rowsArray })
-    })
+  return Promise.resolve(supabase.from(table).insert(rows as never)).then(({ error }) => {
+    if (error) {
+      reportFailure('insert ke', table, error, { table, op: 'insert', rows: rowsArray })
+      return false
+    }
+    scheduleAuditRefresh()
+    return true
+  })
 }
 
-export function syncUpdate(table: TableName, id: string, patch: object): void {
-  void supabase
-    .from(table)
-    .update(patch as never)
-    .eq('id', id)
-    .then(({ error }) => {
+export function syncUpdate(table: TableName, id: string, patch: object): Promise<boolean> {
+  return Promise.resolve(supabase.from(table).update(patch as never).eq('id', id)).then(
+    ({ error }) => {
       if (error) {
         reportFailure('update', table, error, { table, op: 'update', recordId: id, patch })
+        return false
       }
-    })
+      scheduleAuditRefresh()
+      return true
+    },
+  )
 }
 
-export function syncDelete(table: TableName, id: string): void {
-  void supabase
-    .from(table)
-    .delete()
-    .eq('id', id)
-    .then(({ error }) => {
-      if (error) reportFailure('delete', table, error, { table, op: 'delete', recordId: id })
-    })
+export function syncDelete(table: TableName, id: string): Promise<boolean> {
+  return Promise.resolve(supabase.from(table).delete().eq('id', id)).then(({ error }) => {
+    if (error) {
+      reportFailure('delete', table, error, { table, op: 'delete', recordId: id })
+      return false
+    }
+    scheduleAuditRefresh()
+    return true
+  })
 }
 
 /**
@@ -87,9 +96,9 @@ export function syncDelete(table: TableName, id: string): void {
  * sukses di server tapi responsnya yang gagal sampai ke browser.
  *
  * `ignoreDuplicates` (ON CONFLICT DO NOTHING) wajib: upsert biasa (DO UPDATE)
- * butuh hak SELECT semua kolom, padahal kolom email di employees & audit_log
- * dicabut dari SELECT (migrations/0008) — tanpa ini retry kedua tabel itu
- * selalu ditolak "permission denied" dan antreannya macet selamanya.
+ * butuh hak SELECT semua kolom, padahal kolom email di employees dicabut dari
+ * SELECT (migrations/0008) — tanpa ini retry tabel itu selalu ditolak
+ * "permission denied" dan antreannya macet selamanya.
  */
 async function runQueueItem(item: SyncQueueItem): Promise<{ error: unknown }> {
   switch (item.op) {
@@ -115,6 +124,10 @@ export async function retryPendingSync(): Promise<void> {
 
   let lastError: string | null = null
   for (const item of syncQueue) {
+    if (item.table === 'audit_log') {
+      dequeueSyncOp(item.id)
+      continue
+    }
     const { error } = await runQueueItem(item)
     if (error) {
       lastError = toErrorMessage(error)
@@ -127,6 +140,7 @@ export async function retryPendingSync(): Promise<void> {
   const remaining = useKpiStore.getState().syncQueue.length
   if (remaining === 0) {
     setSyncStatus('online', null)
+    scheduleAuditRefresh()
   } else {
     setSyncStatus('error', lastError ?? `${remaining} perubahan masih gagal terkirim.`)
   }

@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom'
+import { OverdueBadge } from '@/components/common/OverdueBadge'
 import { ProgressBar } from '@/components/common/ProgressBar'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import type { Project } from '@/data/types'
+import { DEADLINE_TEXT_CLASS, getDeadlineState } from '@/lib/deadline'
 import { formatDate } from '@/lib/format'
 
 interface ProjectCardProps {
@@ -26,8 +28,11 @@ export function ProjectCard({ project }: ProjectCardProps) {
       </div>
       <ProgressBar value={project.completionRate} className="mt-1.5" />
 
-      <div className="mt-4 text-xs">
-        <span className="text-deadline">Deadline: {formatDate(project.deadline)}</span>
+      <div className="mt-4 flex items-center justify-between gap-2 text-xs">
+        <span className={DEADLINE_TEXT_CLASS[getDeadlineState(project.deadline, project.status)]}>
+          Deadline: {formatDate(project.deadline)}
+        </span>
+        <OverdueBadge project={project} />
       </div>
     </Link>
   )

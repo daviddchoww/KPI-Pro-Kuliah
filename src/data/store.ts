@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { seedData, type SeedData } from '@/data/seed'
+import type { SignupRequest } from '@/data/types'
 import type { SyncQueueItem } from '@/lib/supabaseSync'
 
 /**
@@ -17,6 +18,8 @@ export interface KpiProState extends SeedData {
   syncMessage: string | null
   /** Operasi tulis yang gagal terkirim ke Supabase, menunggu dicoba ulang. */
   syncQueue: SyncQueueItem[]
+  /** Antrean Sign Up (hanya terisi untuk Admin, tidak di-persist). */
+  signupRequests: SignupRequest[]
   hydrate: (data: SeedData) => void
   markHydrated: () => void
   setSyncStatus: (status: SyncStatus, message?: string | null) => void
@@ -44,6 +47,7 @@ export const useKpiStore = create<KpiProState>()(
       syncStatus: 'online',
       syncMessage: null,
       syncQueue: [],
+      signupRequests: [],
       hydrate: (data) => set({ ...data, hydrated: true }),
       markHydrated: () => set({ hydrated: true }),
       setSyncStatus: (syncStatus, syncMessage = null) => set({ syncStatus, syncMessage }),

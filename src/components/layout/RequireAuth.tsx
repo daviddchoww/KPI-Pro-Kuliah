@@ -68,6 +68,7 @@ export function RequireAuth() {
         const hasPending = syncQueue.length > 0
         if (result.data && !hasPending) hydrate(result.data)
         else markHydrated()
+        useKpiStore.setState({ signupRequests: result.signupRequests })
         setSyncStatus(result.status, result.message)
 
         if (result.status === 'online' && hasPending) {

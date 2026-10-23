@@ -1,4 +1,4 @@
-import { ArrowLeft, Plus, Trash2 } from 'lucide-react'
+import { ArrowLeft, Lock, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Avatar } from '@/components/common/Avatar'
@@ -13,7 +13,7 @@ import { useAssessmentsByEmployee, useEmployeeAverageScore } from '@/data/reposi
 import { deleteEmployee, useEmployee } from '@/data/repositories/employees'
 import { useProjects } from '@/data/repositories/projects'
 import { EmployeeFormDialog } from '@/features/employees/EmployeeFormDialog'
-import { formatDate } from '@/lib/format'
+import { formatDate, formatScore } from '@/lib/format'
 
 export function EmployeeDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -27,6 +27,7 @@ export function EmployeeDetailPage() {
   const [editOpen, setEditOpen] = useState(false)
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [deleting, setDeleting] = useState(false)
 
   if (!employee) {
     return (
@@ -42,17 +43,25 @@ export function EmployeeDetailPage() {
   }
 
   const followedProjects = projects.filter((p) => p.memberIds.includes(employee.id))
+  const isSelf = employee.id === currentEmployee?.id
   // Admin tidak boleh menghapus barisnya sendiri: aksesnya langsung hilang.
-  const canDelete = isAdmin && employee.id !== currentEmployee?.id
+  const canDelete = isAdmin && !isSelf
+  // Baris Admin hanya boleh diubah Admin (dikunci juga di database, migrations/0012).
+  const canEdit = isEditor && (isAdmin || employee.role !== 'admin')
+  // Penilaian KPI hanya untuk Admin/HR-PM dan karyawan yang bersangkutan
+  // (RLS migrations/0011) — untuk yang lain store memang tidak berisi datanya.
+  const canSeeKpi = isEditor || isSelf
 
-  function handleDelete() {
+  async function handleDelete() {
     if (!employee) return
-    const result = deleteEmployee(employee.id)
+    setDeleting(true)
+    const result = await deleteEmployee(employee.id)
+    setDeleting(false)
     if (!result.ok) {
       setDeleteError(result.reason)
       return
     }
-    navigate('/karyawan', { replace: true })
+    navigate('/karyawan', { replace: true, state: result.warning ? { warning: result.warning } : undefined })
   }
   const sortedAssessments = [...assessments].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 
@@ -79,17 +88,18 @@ export function EmployeeDetailPage() {
           {canDelete && (
             <button
               type="button"
+              disabled={deleting}
               onClick={() => {
                 setDeleteError(null)
                 setConfirmDeleteOpen(true)
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border px-4 py-2 text-sm font-medium text-destructive hover:bg-destructive/10"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border px-4 py-2 text-sm font-medium text-destructive hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Trash2 className="size-4" />
-              Hapus
+              {deleting ? 'Menghapus…' : 'Hapus'}
             </button>
           )}
-          {isEditor && (
+          {canEdit && (
             <button
               type="button"
               onClick={() => setEditOpen(true)}
@@ -107,7 +117,11 @@ export function EmployeeDetailPage() {
         </p>
       )}
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.2fr_1fr_1fr]">
+      <div
+        className={
+          canSeeKpi ? 'grid grid-cols-1 gap-4 lg:grid-cols-[1.2fr_1fr_1fr]' : 'grid grid-cols-1 gap-4 lg:grid-cols-2'
+        }
+      >
         <DataCard>
           <div className="flex items-center gap-4">
             <Avatar name={employee.nama} size="lg" />
@@ -137,16 +151,20 @@ export function EmployeeDetailPage() {
           </dl>
         </DataCard>
 
-        <DataCard title="Rata-rata Skor KPI">
-          <p className="text-4xl font-bold text-foreground">
-            {avgScore === null ? 0 : Math.round(avgScore)}
-          </p>
-        </DataCard>
+        {canSeeKpi && (
+          <DataCard title="Rata-rata Skor KPI">
+            <p className="text-4xl font-bold text-foreground">
+              {avgScore === null ? '-' : formatScore(avgScore)}
+            </p>
+          </DataCard>
+        )}
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
-          <DataCard title="Total Penilaian">
-            <p className="text-3xl font-bold text-foreground">{assessments.length}</p>
-          </DataCard>
+          {canSeeKpi && (
+            <DataCard title="Total Penilaian">
+              <p className="text-3xl font-bold text-foreground">{assessments.length}</p>
+            </DataCard>
+          )}
           <DataCard title="Project Diikuti">
             <p className="text-3xl font-bold text-foreground">{followedProjects.length}</p>
           </DataCard>
@@ -168,7 +186,12 @@ export function EmployeeDetailPage() {
             )
           }
         >
-          {sortedAssessments.length === 0 ? (
+          {!canSeeKpi ? (
+            <p className="flex items-start gap-2 text-sm text-muted-foreground">
+              <Lock className="mt-0.5 size-4 shrink-0" />
+              Penilaian KPI hanya bisa dilihat Admin, HR/PM, dan karyawan yang bersangkutan.
+            </p>
+          ) : sortedAssessments.length === 0 ? (
             <EmptyState title="Belum ada penilaian KPI" />
           ) : (
             <div className="space-y-3">
@@ -183,9 +206,7 @@ export function EmployeeDetailPage() {
                     <p className="text-xs text-muted-foreground">{formatDate(a.createdAt)}</p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
-                    <span className="text-lg font-bold text-foreground">
-                      {Math.round(a.totalScore)}
-                    </span>
+                    <span className="text-lg font-bold text-foreground">{formatScore(a.totalScore)}</span>
                     <RatingBadge rating={a.rating} />
                   </div>
                 </Link>
@@ -221,8 +242,10 @@ export function EmployeeDetailPage() {
         open={confirmDeleteOpen}
         onOpenChange={setConfirmDeleteOpen}
         title={`Hapus karyawan "${employee.nama}"?`}
-        description="Karyawan dikeluarkan dari semua project, beserta jam kerja & kontribusinya. Kalau punya akun login, akun itu tidak bisa lagi melihat data. Tindakan ini tidak dapat dibatalkan."
-        onConfirm={handleDelete}
+        description={`Karyawan dikeluarkan dari semua project, beserta jam kerja & kontribusinya.${
+          employee.authUserId ? ' Akun login-nya juga ikut dihapus.' : ''
+        } Tindakan ini tidak dapat dibatalkan.`}
+        onConfirm={() => void handleDelete()}
       />
     </>
   )

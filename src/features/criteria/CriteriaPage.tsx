@@ -107,12 +107,24 @@ function CriteriaColumn({ title, items, isEditor, onEdit, onDelete }: CriteriaCo
                   <p className="mt-2 text-xs text-muted-foreground">Skor maks: {item.skorMaks}</p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  <Switch
-                    checked={item.aktif}
-                    disabled={!isEditor}
-                    onCheckedChange={(checked) => updateCriteria(item.id, { aktif: checked })}
-                    aria-label={`Aktifkan kriteria ${item.nama}`}
-                  />
+                  {isEditor ? (
+                    <Switch
+                      checked={item.aktif}
+                      onCheckedChange={(checked) => updateCriteria(item.id, { aktif: checked })}
+                      aria-label={`Aktifkan kriteria ${item.nama}`}
+                    />
+                  ) : (
+                    // Karyawan hanya melihat — label statis, bukan switch yang terlihat bisa diklik.
+                    <span
+                      className={
+                        item.aktif
+                          ? 'rounded-full bg-status-ongoing/10 px-2.5 py-0.5 text-xs font-medium text-status-ongoing'
+                          : 'rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground'
+                      }
+                    >
+                      {item.aktif ? 'Aktif' : 'Nonaktif'}
+                    </span>
+                  )}
                   {isEditor && (
                     <>
                       <button
