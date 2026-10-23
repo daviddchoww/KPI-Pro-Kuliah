@@ -107,3 +107,24 @@
 body {
   @apply bg-background text-foreground;
 }
+
+/* Layar loading "berlayar" (components/layout/LoadingScreen.tsx) */
+@keyframes wave-drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes ship-bob {
+  0%, 100% { transform: translate(-50%, 0) rotate(-3deg); }
+  50% { transform: translate(-50%, -5px) rotate(3deg); }
+}
+
+.animate-wave-slow { animation: wave-drift 9s linear infinite; }
+.animate-wave-fast { animation: wave-drift 5s linear infinite; }
+.animate-ship-bob { animation: ship-bob 2.4s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-wave-slow,
+  .animate-wave-fast,
+  .animate-ship-bob { animation: none; }
+}

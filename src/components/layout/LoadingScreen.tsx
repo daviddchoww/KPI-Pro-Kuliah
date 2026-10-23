@@ -1,20 +1,26 @@
-import { BarChart3, Check, Loader2 } from 'lucide-react'
+import { Anchor, Ship } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { ProgressBar } from '@/components/common/ProgressBar'
 import { APP_NAME } from '@/constants/brand'
 import { useLoadProgress } from '@/data/bootstrap'
 import { cn } from '@/lib/cn'
 
 export type LoadingStage = 'session' | 'access' | 'data'
 
-const STAGES: { key: LoadingStage; label: string }[] = [
-  { key: 'session', label: 'Memeriksa sesi login' },
-  { key: 'access', label: 'Memeriksa hak akses akun' },
-  { key: 'data', label: 'Mengambil data' },
+// Judul bertema pelayaran (sesuai brand Vista Maritim), keterangan aslinya
+// tetap ditampilkan di bawahnya supaya user tahu apa yang sedang terjadi.
+const STAGES: { key: LoadingStage; title: string; detail: string }[] = [
+  { key: 'session', title: 'Menyiapkan kapal', detail: 'Memeriksa sesi login' },
+  { key: 'access', title: 'Memeriksa awak kapal', detail: 'Memeriksa hak akses akun' },
+  { key: 'data', title: 'Berlayar mengambil data', detail: 'Mengambil data' },
 ]
 
 // Lebih dari ini dianggap koneksi lambat, supaya user tahu aplikasinya tidak macet.
 const SLOW_AFTER_MS = 8000
+
+// Satu gelombang selebar 600 unit, digambar dua kali berturut-turut sehingga
+// animasi geser -50% terlihat menyambung tanpa putus.
+const WAVE_PATH =
+  'M0 20 Q75 0 150 20 T300 20 T450 20 T600 20 T750 20 T900 20 T1050 20 T1200 20 V40 H0 Z'
 
 interface LoadingScreenProps {
   stage: LoadingStage
@@ -30,66 +36,94 @@ export function LoadingScreen({ stage }: LoadingScreenProps) {
   }, [])
 
   const stageIndex = STAGES.findIndex((s) => s.key === stage)
+  const current = STAGES[stageIndex]
   // Sesi & hak akses masing-masing 10%, sisanya mengikuti bagian data yang selesai.
   const percent =
     stage === 'session' ? 5 : stage === 'access' ? 15 : 20 + Math.round((80 * done) / total)
+  // Kapal tidak pernah keluar dari jalur: 8% (pelabuhan) s.d. 84% (sebelum jangkar).
+  const shipLeft = 8 + (percent / 100) * 76
+
+  const detail =
+    stage === 'data' && lastLabel ? `${lastLabel} selesai · ${done}/${total}` : current.detail
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <div className="w-full max-w-sm rounded-xl border border-border bg-surface p-6 shadow-sm">
-        <div className="mb-6 flex items-center gap-2">
-          <BarChart3 className="size-6 text-primary" />
-          <span className="text-lg font-bold leading-tight text-foreground">{APP_NAME}</span>
+    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-slate-950 via-slate-900 to-blue-950 px-4 text-white">
+      <p className="text-xs font-semibold uppercase tracking-[0.25em] text-sky-300/80">
+        {APP_NAME}
+      </p>
+
+      <p className="mt-6 text-6xl font-bold tabular-nums tracking-tight sm:text-7xl">
+        {percent}
+        <span className="text-3xl text-sky-300/80 sm:text-4xl">%</span>
+      </p>
+
+      <div
+        className="relative mt-8 h-32 w-full max-w-lg overflow-hidden"
+        // Tepi kiri-kanan memudar supaya laut tidak terlihat seperti kotak.
+        style={{
+          maskImage: 'linear-gradient(to right, transparent, black 12%, black 88%, transparent)',
+          WebkitMaskImage: 'linear-gradient(to right, transparent, black 12%, black 88%, transparent)',
+        }}
+        aria-hidden="true"
+      >
+        {/* Ombak belakang */}
+        <svg
+          className="animate-wave-slow absolute bottom-0 left-0 h-[4.5rem] w-[200%] text-sky-500/25"
+          viewBox="0 0 1200 40"
+          preserveAspectRatio="none"
+        >
+          <path d={WAVE_PATH} fill="currentColor" />
+        </svg>
+
+        {/* Jejak buih di belakang kapal = kemajuan yang sudah ditempuh */}
+        <div
+          className="absolute bottom-10 left-[8%] h-0.5 rounded-full bg-gradient-to-r from-transparent to-sky-200/80 transition-[width] duration-500 ease-out"
+          style={{ width: `${shipLeft - 8}%` }}
+        />
+        <Anchor className="absolute bottom-10 right-[10%] size-5 text-sky-300/70" />
+
+        <div
+          className="absolute bottom-9 transition-[left] duration-500 ease-out"
+          style={{ left: `${shipLeft}%` }}
+        >
+          <Ship className="animate-ship-bob size-10 text-white drop-shadow-[0_2px_8px_rgba(56,189,248,0.7)]" />
         </div>
 
-        <div className="flex items-baseline justify-between">
-          <p className="text-sm font-medium text-foreground">Menyiapkan aplikasi…</p>
-          <span className="text-sm font-semibold tabular-nums text-foreground">{percent}%</span>
-        </div>
-        <ProgressBar value={percent} className="mt-2" barClassName="duration-300" />
-
-        <ol className="mt-5 space-y-3">
-          {STAGES.map((s, index) => {
-            const finished = index < stageIndex
-            const active = index === stageIndex
-            return (
-              <li key={s.key} className="flex items-start gap-3 text-sm">
-                <span
-                  className={cn(
-                    'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full',
-                    finished && 'bg-primary text-primary-foreground',
-                    active && 'text-primary',
-                    !finished && !active && 'border border-border',
-                  )}
-                >
-                  {finished && <Check className="size-3.5" />}
-                  {active && <Loader2 className="size-5 animate-spin" />}
-                </span>
-                <div className="min-w-0">
-                  <p className={cn(active || finished ? 'text-foreground' : 'text-muted-foreground')}>
-                    {s.label}
-                    {s.key === 'data' && active && (
-                      <span className="tabular-nums text-muted-foreground">
-                        {' '}
-                        ({done}/{total})
-                      </span>
-                    )}
-                  </p>
-                  {s.key === 'data' && active && lastLabel && (
-                    <p className="truncate text-xs text-muted-foreground">{lastLabel} selesai</p>
-                  )}
-                </div>
-              </li>
-            )
-          })}
-        </ol>
-
-        {slow && (
-          <p className="mt-5 rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
-            Koneksi sedang lambat, mohon tunggu sebentar. Data tetap sedang diambil.
-          </p>
-        )}
+        {/* Ombak depan, sedikit menutupi lambung kapal */}
+        <svg
+          className="animate-wave-fast absolute bottom-0 left-0 h-12 w-[200%] text-sky-400/35"
+          viewBox="0 0 1200 40"
+          preserveAspectRatio="none"
+        >
+          <path d={WAVE_PATH} fill="currentColor" transform="translate(-75 6)" />
+        </svg>
       </div>
+
+      <div className="mt-6 text-center" role="status" aria-live="polite">
+        <p className="text-lg font-semibold">{current.title}…</p>
+        <p className="mt-1 text-sm text-sky-200/70">{detail}</p>
+      </div>
+
+      <div className="mt-5 flex items-center gap-2">
+        {STAGES.map((s, index) => (
+          <span
+            key={s.key}
+            className={cn(
+              'h-1.5 rounded-full transition-all duration-500',
+              index < stageIndex && 'w-6 bg-sky-400',
+              index === stageIndex && 'w-10 bg-white',
+              index > stageIndex && 'w-6 bg-white/20',
+            )}
+          />
+        ))}
+      </div>
+
+      {slow && (
+        <p className="mt-8 max-w-xs text-center text-xs text-sky-200/70">
+          Ombak sedang tinggi — koneksi agak lambat. Data tetap sedang diambil, mohon tunggu
+          sebentar.
+        </p>
+      )}
     </div>
   )
 }
