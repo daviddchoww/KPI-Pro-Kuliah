@@ -16,6 +16,7 @@
   - Error bobot/progress kosong di form Tahapan, kontribusi dijepit 0–100, tanggal default Man Hour pakai tanggal lokal.
 - **Temuan belum dikerjakan (menunggu keputusan user):** tidak ada tombol hapus project/karyawan/penilaian/man hour; sign up publik otomatis dapat akses baca semua KPI; Admin bisa menurunkan role dirinya sendiri (termasuk Admin terakhir); kriteria yang dihapus tampil "Kriteria tidak ditemukan" di penilaian lama; Dashboard menghitung Admin/HR sebagai karyawan; localStorage tetap menyimpan data setelah logout.
 - **Email git repo ini diganti** ke `davidchow336@gmail.com` (`git config --local`), email akun Vercel/GitHub user. Commit berikutnya memakai email ini, jadi deploy langsung dari folder proyek seharusnya tidak lagi diblokir "commit author doesn't have permission" (catatan blokir di SESI 2026-10-21 berlaku untuk commit lama ber-email uvers).
+- **GitHub sudah terhubung ke Vercel** (`vercel git connect`): setiap push ke `master` otomatis deploy ke production; push ke branch lain = preview. Tidak perlu lagi trik salin folder.
 - Deploy dari Claude ditolak auto-mode classifier → user menjalankan sendiri pakai `! cd <folder salinan> && npx vercel@latest deploy --prod --yes`.
 - Belum: cek tampilan UI per role lewat browser (butuh user login sendiri di Chrome).
 
