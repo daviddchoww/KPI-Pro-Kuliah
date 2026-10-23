@@ -85,11 +85,18 @@ export function syncDelete(table: TableName, id: string): void {
  * Jalankan ulang satu item antrean. Insert dikirim lewat `upsert` (bukan
  * `insert`) supaya aman diulang kalau ternyata percobaan pertama sempat
  * sukses di server tapi responsnya yang gagal sampai ke browser.
+ *
+ * `ignoreDuplicates` (ON CONFLICT DO NOTHING) wajib: upsert biasa (DO UPDATE)
+ * butuh hak SELECT semua kolom, padahal kolom email di employees & audit_log
+ * dicabut dari SELECT (migrations/0008) — tanpa ini retry kedua tabel itu
+ * selalu ditolak "permission denied" dan antreannya macet selamanya.
  */
 async function runQueueItem(item: SyncQueueItem): Promise<{ error: unknown }> {
   switch (item.op) {
     case 'insert':
-      return supabase.from(item.table).upsert(item.rows as never)
+      return supabase
+        .from(item.table)
+        .upsert(item.rows as never, { onConflict: 'id', ignoreDuplicates: true })
     case 'update':
       return supabase.from(item.table).update(item.patch as never).eq('id', item.recordId)
     case 'delete':

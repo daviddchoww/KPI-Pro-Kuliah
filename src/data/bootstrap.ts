@@ -162,6 +162,15 @@ export function loadInitialData(localData: SeedData): Promise<BootstrapResult> {
   return loadPromise
 }
 
+/**
+ * Buang hasil load yang di-cache. Dipanggil saat logout supaya login berikutnya
+ * (mis. akun lain di tab yang sama) mengambil data segar, bukan daftar karyawan
+ * / role basi dari sesi sebelumnya.
+ */
+export function resetLoadCache(): void {
+  loadPromise = null
+}
+
 // Urutan hapus adalah kebalikan dari `uploadAll`: anak sebelum induk, supaya
 // tidak melanggar foreign key terlepas dari aturan ON DELETE tiap tabel.
 const TABLES_CHILD_FIRST = [

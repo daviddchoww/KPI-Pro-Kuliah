@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { format } from 'date-fns'
 import { Clock, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -19,8 +20,10 @@ const manHourSchema = z.object({
 
 type ManHourFormValues = z.infer<typeof manHourSchema>
 
+// Tanggal lokal, bukan toISOString() (UTC): di WIB sebelum jam 07.00 hasil UTC
+// masih tanggal kemarin.
 function today(): string {
-  return new Date().toISOString().slice(0, 10)
+  return format(new Date(), 'yyyy-MM-dd')
 }
 
 function emptyValues(): ManHourFormValues {

@@ -41,7 +41,10 @@ export function TeamCard({ project }: TeamCardProps) {
   }
 
   function saveEdit(employeeId: string) {
-    setContribution(project.id, employeeId, draftValue)
+    // Database menolak nilai di luar 0-100 (check constraint), jadi dijepit di
+    // sini supaya tampilan lokal & Supabase tidak berbeda.
+    const persentase = Number.isFinite(draftValue) ? Math.min(100, Math.max(0, draftValue)) : 0
+    setContribution(project.id, employeeId, persentase)
     setEditingId(null)
   }
 

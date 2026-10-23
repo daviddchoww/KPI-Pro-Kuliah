@@ -23,8 +23,11 @@ const PHASE_STATUS_STYLES: Record<PhaseStatus, string> = {
 const phaseSchema = z.object({
   nama: z.string().trim().min(1, 'Nama wajib diisi'),
   status: z.enum(['Not Started', 'In Progress', 'Done']),
-  bobot: z.number().min(0).max(100),
-  progress: z.number().min(0).max(100),
+  bobot: z.number({ error: 'Bobot wajib diisi' }).min(0, 'Bobot 0-100').max(100, 'Bobot 0-100'),
+  progress: z
+    .number({ error: 'Progress wajib diisi' })
+    .min(0, 'Progress 0-100')
+    .max(100, 'Progress 0-100'),
   deadline: z.string(),
   picId: z.string(),
 })
@@ -201,6 +204,7 @@ export function PhasesCard({ project }: PhasesCardProps) {
                 {...register('bobot', { valueAsNumber: true })}
                 className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
               />
+              {errors.bobot && <p className="mt-1 text-xs text-destructive">{errors.bobot.message}</p>}
             </div>
             <div>
               <label htmlFor="phase-progress" className="text-sm font-medium text-foreground">
@@ -214,6 +218,9 @@ export function PhasesCard({ project }: PhasesCardProps) {
                 {...register('progress', { valueAsNumber: true })}
                 className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
               />
+              {errors.progress && (
+                <p className="mt-1 text-xs text-destructive">{errors.progress.message}</p>
+              )}
             </div>
             <div>
               <label htmlFor="phase-deadline" className="text-sm font-medium text-foreground">

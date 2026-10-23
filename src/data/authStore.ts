@@ -1,5 +1,6 @@
 import type { Session } from '@supabase/supabase-js'
 import { create } from 'zustand'
+import { resetLoadCache } from '@/data/bootstrap'
 import { useKpiStore } from '@/data/store'
 import type { Employee, Role } from '@/data/types'
 import { supabase } from '@/lib/supabaseClient'
@@ -24,7 +25,12 @@ export const useAuthStore = create<AuthState>()((set) => ({
 supabase.auth.getSession().then(({ data }) => {
   useAuthStore.getState().setSession(data.session)
 })
-supabase.auth.onAuthStateChange((_event, session) => {
+supabase.auth.onAuthStateChange((event, session) => {
+  if (event === 'SIGNED_OUT') {
+    // Sesi berikutnya wajib fetch ulang dari Supabase (role bisa saja sudah diubah Admin).
+    resetLoadCache()
+    useKpiStore.setState({ hydrated: false })
+  }
   useAuthStore.getState().setSession(session)
 })
 

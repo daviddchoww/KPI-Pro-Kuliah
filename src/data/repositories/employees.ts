@@ -42,7 +42,11 @@ export function updateEmployee(id: string, patch: Partial<Omit<Employee, 'id'>>)
     employees: s.employees.map((e) => (e.id === id ? after : e)),
     auditLog: [...s.auditLog, ...changes],
   }))
-  syncUpdate('employees', id, employeeToRow(after))
+  // auth_user_id sengaja tidak dikirim: kolom itu diisi trigger saat karyawan
+  // sign up, dan salinan lokal bisa masih null kalau sign up-nya terjadi setelah
+  // data dimuat — mengirimnya akan memutus tautan akun yang baru terbentuk.
+  const { auth_user_id: _authUserId, ...row } = employeeToRow(after)
+  syncUpdate('employees', id, row)
   syncAuditLog(changes)
 }
 
