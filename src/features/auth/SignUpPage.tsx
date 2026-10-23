@@ -63,7 +63,8 @@ export function SignUpPage() {
             <h1 className="text-xl font-bold text-foreground">Akun berhasil dibuat</h1>
             <p className="mt-2 text-sm text-muted-foreground">
               Kalau project ini mewajibkan verifikasi email, cek inbox Anda dan klik link
-              verifikasinya dulu. Setelah itu, masuk lewat halaman Login.
+              verifikasinya dulu. Akun baru perlu disetujui Admin sebelum bisa melihat data,
+              kecuali email Anda sudah didaftarkan sebagai karyawan.
             </p>
             <Link
               to="/login"
@@ -77,7 +78,7 @@ export function SignUpPage() {
             <h1 className="text-xl font-bold text-foreground">Daftar Akun</h1>
             <p className="mt-1 text-sm text-muted-foreground">
               Pakai email yang sama dengan data karyawan Anda supaya role lama otomatis
-              tertaut. Email baru akan didaftarkan sebagai Karyawan.
+              tertaut. Email yang belum terdaftar harus disetujui Admin dulu.
             </p>
 
             <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">

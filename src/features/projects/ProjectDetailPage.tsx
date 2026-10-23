@@ -1,13 +1,14 @@
-import { ArrowLeft, CheckCircle, Star, Users, Zap } from 'lucide-react'
+import { ArrowLeft, CheckCircle, Star, Trash2, Users, Zap } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { AuditLogCard } from '@/components/common/AuditLogCard'
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { DataCard } from '@/components/common/DataCard'
 import { EmptyState } from '@/components/common/EmptyState'
 import { StatCard } from '@/components/common/StatCard'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import { useAuditLogByEntity } from '@/data/repositories/auditLog'
-import { useProject } from '@/data/repositories/projects'
+import { deleteProject, useProject } from '@/data/repositories/projects'
 import { usePermissions } from '@/data/authStore'
 import { ManHourCard } from '@/features/projects/ManHourCard'
 import { PhasesCard } from '@/features/projects/PhasesCard'
@@ -22,6 +23,7 @@ export function ProjectDetailPage() {
   const auditLog = useAuditLogByEntity('Project', id)
   const { isEditor } = usePermissions()
   const [editOpen, setEditOpen] = useState(false)
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
 
   if (!project) {
     return <EmptyState title="Project tidak ditemukan" />
@@ -48,13 +50,23 @@ export function ProjectDetailPage() {
           </div>
         </div>
         {isEditor && (
-          <button
-            type="button"
-            onClick={() => setEditOpen(true)}
-            className="shrink-0 rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
-          >
-            Edit
-          </button>
+          <div className="flex shrink-0 gap-2">
+            <button
+              type="button"
+              onClick={() => setConfirmDeleteOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border px-4 py-2 text-sm font-medium text-destructive hover:bg-destructive/10"
+            >
+              <Trash2 className="size-4" />
+              Hapus
+            </button>
+            <button
+              type="button"
+              onClick={() => setEditOpen(true)}
+              className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
+            >
+              Edit
+            </button>
+          </div>
         )}
       </div>
 
@@ -117,6 +129,17 @@ export function ProjectDetailPage() {
       <AuditLogCard auditLog={auditLog} className="mt-6" />
 
       <ProjectFormDialog open={editOpen} onOpenChange={setEditOpen} project={project} />
+
+      <ConfirmDialog
+        open={confirmDeleteOpen}
+        onOpenChange={setConfirmDeleteOpen}
+        title={`Hapus project "${project.nama}"?`}
+        description="Tahapan, jam kerja, dan kontribusi tim di project ini ikut terhapus. Penilaian KPI yang terkait tetap ada, hanya tidak lagi tertaut ke project. Tindakan ini tidak dapat dibatalkan."
+        onConfirm={() => {
+          deleteProject(project.id)
+          navigate('/projects', { replace: true })
+        }}
+      />
     </>
   )
 }

@@ -20,6 +20,12 @@
 - Deploy dari Claude ditolak auto-mode classifier → user menjalankan sendiri pakai `! cd <folder salinan> && npx vercel@latest deploy --prod --yes`.
 - Belum: cek tampilan UI per role lewat browser (butuh user login sendiri di Chrome).
 
+### Lanjutan 2026-10-23 — persetujuan akun & tombol hapus
+- **Migrasi `0009_pending_signup_approval.sql` SUDAH dijalankan** ke Supabase (via MCP). Sign Up dengan email yang belum ada di employees → role `pending`; SELECT semua tabel cuma untuk `is_member()` (employee/manager/admin); akun pending hanya bisa membaca baris employees miliknya. Email yang sudah didaftarkan Admin/HR tetap langsung aktif (pencocokan email kini tidak peka huruf besar/kecil).
+- App: `RequireAuth` cek role (`current_employee_role`) sebelum memuat data; `pending` / tanpa baris employees → `PendingApprovalScreen` (tombol "Cek lagi" & "Keluar"), data tidak dimuat sama sekali. Admin melihat kartu "Menunggu Persetujuan" di halaman Karyawan (Setujui = jadi Karyawan, Tolak = hapus baris employees). `useEmployees()` mengecualikan akun pending dari dropdown/hitungan.
+- Tombol **Hapus project** (Admin & HR) di detail project, **Hapus karyawan** (khusus Admin, tidak bisa hapus diri sendiri) di detail karyawan. Hapus karyawan juga membuangnya dari `member_ids` project.
+- Teruji: simulasi akun pending via SQL (0 data terlihat), trigger sign up (orang luar → pending, email terdaftar → role lama), QC per role 97/97.
+
 ---
 
 ## SESI 2026-10-21 — status sebelumnya

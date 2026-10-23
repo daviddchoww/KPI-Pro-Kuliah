@@ -3,6 +3,7 @@ import { cn } from '@/lib/cn';
 import type { Role } from '@/data/types';
 
 const ROLE_STYLES: Record<Role, string> = {
+  pending: 'bg-muted text-muted-foreground',
   employee: 'bg-role-employee/10 text-role-employee',
   manager: 'bg-role-manager/10 text-role-manager',
   admin: 'bg-role-admin/10 text-role-admin',

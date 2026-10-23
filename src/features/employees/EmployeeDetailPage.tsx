@@ -1,15 +1,16 @@
-import { ArrowLeft, Plus } from 'lucide-react'
+import { ArrowLeft, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Avatar } from '@/components/common/Avatar'
+import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { DataCard } from '@/components/common/DataCard'
 import { EmptyState } from '@/components/common/EmptyState'
 import { ProgressBar } from '@/components/common/ProgressBar'
 import { RatingBadge } from '@/components/common/RatingBadge'
 import { RoleBadge } from '@/components/common/RoleBadge'
-import { usePermissions } from '@/data/authStore'
+import { useCurrentEmployee, usePermissions } from '@/data/authStore'
 import { useAssessmentsByEmployee, useEmployeeAverageScore } from '@/data/repositories/assessments'
-import { useEmployee } from '@/data/repositories/employees'
+import { deleteEmployee, useEmployee } from '@/data/repositories/employees'
 import { useProjects } from '@/data/repositories/projects'
 import { EmployeeFormDialog } from '@/features/employees/EmployeeFormDialog'
 import { formatDate } from '@/lib/format'
@@ -21,8 +22,11 @@ export function EmployeeDetailPage() {
   const avgScore = useEmployeeAverageScore(id)
   const assessments = useAssessmentsByEmployee(id)
   const projects = useProjects()
-  const { isEditor } = usePermissions()
+  const { isEditor, isAdmin } = usePermissions()
+  const currentEmployee = useCurrentEmployee()
   const [editOpen, setEditOpen] = useState(false)
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
 
   if (!employee) {
     return (
@@ -38,6 +42,18 @@ export function EmployeeDetailPage() {
   }
 
   const followedProjects = projects.filter((p) => p.memberIds.includes(employee.id))
+  // Admin tidak boleh menghapus barisnya sendiri: aksesnya langsung hilang.
+  const canDelete = isAdmin && employee.id !== currentEmployee?.id
+
+  function handleDelete() {
+    if (!employee) return
+    const result = deleteEmployee(employee.id)
+    if (!result.ok) {
+      setDeleteError(result.reason)
+      return
+    }
+    navigate('/karyawan', { replace: true })
+  }
   const sortedAssessments = [...assessments].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 
   return (
@@ -59,16 +75,37 @@ export function EmployeeDetailPage() {
             </p>
           </div>
         </div>
-        {isEditor && (
-          <button
-            type="button"
-            onClick={() => setEditOpen(true)}
-            className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
-          >
-            Edit
-          </button>
-        )}
+        <div className="flex shrink-0 gap-2">
+          {canDelete && (
+            <button
+              type="button"
+              onClick={() => {
+                setDeleteError(null)
+                setConfirmDeleteOpen(true)
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border px-4 py-2 text-sm font-medium text-destructive hover:bg-destructive/10"
+            >
+              <Trash2 className="size-4" />
+              Hapus
+            </button>
+          )}
+          {isEditor && (
+            <button
+              type="button"
+              onClick={() => setEditOpen(true)}
+              className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
+            >
+              Edit
+            </button>
+          )}
+        </div>
       </div>
+
+      {deleteError && (
+        <p className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          Tidak bisa dihapus: {deleteError}
+        </p>
+      )}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.2fr_1fr_1fr]">
         <DataCard>
@@ -179,6 +216,14 @@ export function EmployeeDetailPage() {
       </div>
 
       <EmployeeFormDialog open={editOpen} onOpenChange={setEditOpen} employee={employee} />
+
+      <ConfirmDialog
+        open={confirmDeleteOpen}
+        onOpenChange={setConfirmDeleteOpen}
+        title={`Hapus karyawan "${employee.nama}"?`}
+        description="Karyawan dikeluarkan dari semua project, beserta jam kerja & kontribusinya. Kalau punya akun login, akun itu tidak bisa lagi melihat data. Tindakan ini tidak dapat dibatalkan."
+        onConfirm={handleDelete}
+      />
     </>
   )
 }

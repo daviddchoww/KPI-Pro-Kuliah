@@ -7,10 +7,11 @@ import { usePermissions } from '@/data/authStore'
 import { useEmployees } from '@/data/repositories/employees'
 import { EmployeeCard } from '@/features/employees/EmployeeCard'
 import { EmployeeFormDialog } from '@/features/employees/EmployeeFormDialog'
+import { PendingApprovalCard } from '@/features/employees/PendingApprovalCard'
 
 export function EmployeeListPage() {
   const employees = useEmployees()
-  const { isEditor } = usePermissions()
+  const { isEditor, isAdmin } = usePermissions()
   const [search, setSearch] = useState('')
   const [formOpen, setFormOpen] = useState(false)
 
@@ -40,6 +41,8 @@ export function EmployeeListPage() {
           )
         }
       />
+
+      {isAdmin && <PendingApprovalCard />}
 
       <SearchInput
         value={search}

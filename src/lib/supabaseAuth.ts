@@ -1,3 +1,4 @@
+import type { Role } from '@/data/types'
 import { supabase } from '@/lib/supabaseClient'
 import { toErrorMessage } from '@/lib/supabaseError'
 
@@ -22,6 +23,20 @@ export async function signUp(nama: string, email: string, password: string): Pro
   })
   if (error) return { ok: false, message: toErrorMessage(error) }
   return { ok: true }
+}
+
+/**
+ * Role akun yang sedang login, langsung dari database (fungsi
+ * current_employee_role, lihat migrations/0004). `null` = tidak punya baris
+ * employees (mis. ditolak Admin). `'error'` = gagal dihubungi.
+ */
+export async function fetchAccessRole(): Promise<Role | null | 'error'> {
+  const { data, error } = await supabase.rpc('current_employee_role')
+  if (error) {
+    console.error('[supabase] Gagal memeriksa role:', toErrorMessage(error))
+    return 'error'
+  }
+  return (data as Role | null) ?? null
 }
 
 export async function signOut(): Promise<void> {
