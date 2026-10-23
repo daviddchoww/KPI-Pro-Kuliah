@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Menu } from 'lucide-react'
 import { Outlet } from 'react-router-dom'
+import { BrandLogo } from '@/components/common/BrandLogo'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { SyncStatusBanner } from '@/components/layout/SyncStatusBanner'
 import { APP_NAME } from '@/constants/brand'
@@ -34,6 +35,7 @@ export function AppLayout() {
           >
             <Menu className="size-5" />
           </button>
+          <BrandLogo className="size-7" />
           <span className="truncate text-sm font-bold text-foreground">{APP_NAME}</span>
         </div>
 

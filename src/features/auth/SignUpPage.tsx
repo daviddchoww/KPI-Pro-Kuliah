@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { BarChart3 } from 'lucide-react'
+import { BrandLogo } from '@/components/common/BrandLogo'
 import { APP_NAME } from '@/constants/brand'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -53,8 +53,8 @@ export function SignUpPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <div className="w-full max-w-sm rounded-xl border border-border bg-surface p-6 shadow-sm">
-        <div className="mb-6 flex items-center gap-2">
-          <BarChart3 className="size-6 text-primary" />
+        <div className="mb-6 flex items-center gap-3">
+          <BrandLogo className="size-12" />
           <span className="text-lg font-bold leading-tight text-foreground">{APP_NAME}</span>
         </div>
 

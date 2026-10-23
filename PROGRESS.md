@@ -46,7 +46,7 @@
 
 ### Belum dikerjakan / menunggu user
 - Tes manual: login Karyawan (`karyawan.demo@company.com`) tidak boleh melihat email; Admin tetap melihat. Belum diuji lewat browser.
-- Logo Vista (butuh file PNG/SVG dari user) untuk sidebar, login, sign up, favicon.
+- ~~Logo Vista~~ — sudah dipasang 2026-10-23 (`public/logo-vista.jpg`, komponen `BrandLogo`): sidebar, header HP, login, sign up, layar menunggu, layar loading, favicon. File asli 200x200 JPG berlatar putih; kalau ada versi PNG transparan/resolusi lebih besar, cukup ganti file itu.
 - Tampilan HP "aneh" (butuh screenshot).
 - Hubungkan repo GitHub ke Vercel untuk auto-deploy (setelah email Vercel diperbaiki).
 - Supabase → Authentication → URL Configuration: Site URL & Redirect URL = `https://kpi-pro-nu.vercel.app`.

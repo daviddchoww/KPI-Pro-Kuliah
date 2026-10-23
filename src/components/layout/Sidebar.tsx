@@ -13,6 +13,7 @@ import {
 import { useEffect, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { Avatar } from '@/components/common/Avatar'
+import { BrandLogo } from '@/components/common/BrandLogo'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { RoleBadge } from '@/components/common/RoleBadge'
 import { resetAllData } from '@/data/bootstrap'
@@ -82,7 +83,7 @@ export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
       )}
     >
       <div className="flex h-16 items-center gap-2 px-4">
-        <BarChart3 className="size-6 shrink-0 text-primary" />
+        <BrandLogo className="size-8" />
         <span className={cn('text-sm font-bold leading-tight', collapsed && 'md:hidden')}>
           {APP_NAME}
         </span>
