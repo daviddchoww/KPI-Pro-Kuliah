@@ -25,6 +25,8 @@
 - App: `RequireAuth` cek role (`current_employee_role`) sebelum memuat data; `pending` / tanpa baris employees → `PendingApprovalScreen` (tombol "Cek lagi" & "Keluar"), data tidak dimuat sama sekali. Admin melihat kartu "Menunggu Persetujuan" di halaman Karyawan (Setujui = jadi Karyawan, Tolak = hapus baris employees). `useEmployees()` mengecualikan akun pending dari dropdown/hitungan.
 - Tombol **Hapus project** (Admin & HR) di detail project, **Hapus karyawan** (khusus Admin, tidak bisa hapus diri sendiri) di detail karyawan. Hapus karyawan juga membuangnya dari `member_ids` project.
 - Teruji: simulasi akun pending via SQL (0 data terlihat), trigger sign up (orang luar → pending, email terdaftar → role lama), QC per role 97/97.
+- Sudah live: commit `c322952`, deploy `kpi-594p7252e` (Ready).
+- **Layar loading bertahap** (`LoadingScreen.tsx`): persen + 3 tahap (sesi → hak akses → ambil data x/10, dengan nama bagian terakhir yang selesai) + pesan "koneksi lambat" setelah 8 detik. Kemajuan dari `useLoadProgress` di `bootstrap.ts`.
 
 ---
 

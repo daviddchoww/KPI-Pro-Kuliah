@@ -1,3 +1,4 @@
+import { create } from 'zustand'
 import { useKpiStore } from '@/data/store'
 import { supabase } from '@/lib/supabaseClient'
 import { toErrorMessage } from '@/lib/supabaseError'
@@ -55,7 +56,33 @@ async function uploadAll(data: SeedData): Promise<void> {
 const EMPLOYEE_PUBLIC_COLUMNS = 'id, nama, posisi, departemen, role, tanggal_bergabung, auth_user_id'
 const AUDIT_PUBLIC_COLUMNS = 'id, entitas, entitas_id, waktu, field_diubah, nilai_lama, nilai_baru'
 
+const DATA_PARTS = 10
+
+interface LoadProgressState {
+  /** Jumlah bagian data (query) yang sudah selesai diambil. */
+  done: number
+  total: number
+  /** Nama bagian terakhir yang selesai, untuk ditampilkan di layar loading. */
+  lastLabel: string | null
+}
+
+/** Kemajuan fetchAllData, dibaca oleh LoadingScreen. */
+export const useLoadProgress = create<LoadProgressState>()(() => ({
+  done: 0,
+  total: DATA_PARTS,
+  lastLabel: null,
+}))
+
+function track<T>(label: string, query: PromiseLike<T>): Promise<T> {
+  return Promise.resolve(query).then((result) => {
+    useLoadProgress.setState((s) => ({ done: s.done + 1, lastLabel: label }))
+    return result
+  })
+}
+
 async function fetchAllData(): Promise<SeedData> {
+  useLoadProgress.setState({ done: 0, total: DATA_PARTS, lastLabel: null })
+
   const [
     employees,
     projects,
@@ -68,16 +95,16 @@ async function fetchAllData(): Promise<SeedData> {
     employeeEmails,
     auditEmails,
   ] = await Promise.all([
-    supabase.from('employees').select(EMPLOYEE_PUBLIC_COLUMNS),
-    supabase.from('projects').select('*'),
-    supabase.from('project_phases').select('*'),
-    supabase.from('man_hours').select('*'),
-    supabase.from('contributions').select('*'),
-    supabase.from('kpi_criteria').select('*'),
-    supabase.from('kpi_assessments').select('*'),
-    supabase.from('audit_log').select(AUDIT_PUBLIC_COLUMNS),
-    supabase.rpc('get_employee_emails'),
-    supabase.rpc('get_audit_user_emails'),
+    track('Data karyawan', supabase.from('employees').select(EMPLOYEE_PUBLIC_COLUMNS)),
+    track('Project', supabase.from('projects').select('*')),
+    track('Tahapan project', supabase.from('project_phases').select('*')),
+    track('Jam kerja', supabase.from('man_hours').select('*')),
+    track('Kontribusi tim', supabase.from('contributions').select('*')),
+    track('Kriteria KPI', supabase.from('kpi_criteria').select('*')),
+    track('Penilaian KPI', supabase.from('kpi_assessments').select('*')),
+    track('Riwayat perubahan', supabase.from('audit_log').select(AUDIT_PUBLIC_COLUMNS)),
+    track('Email karyawan', supabase.rpc('get_employee_emails')),
+    track('Email riwayat', supabase.rpc('get_audit_user_emails')),
   ])
 
   // Satu tabel gagal = skema belum lengkap; jangan diam-diam tampilkan data

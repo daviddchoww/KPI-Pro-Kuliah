@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
+import { LoadingScreen } from '@/components/layout/LoadingScreen'
 import { PendingApprovalScreen } from '@/components/layout/PendingApprovalScreen'
 import { useAuthStore } from '@/data/authStore'
 import { loadInitialData } from '@/data/bootstrap'
@@ -81,11 +82,7 @@ export function RequireAuth() {
   }, [userId, recheckCount])
 
   if (!authChecked) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">
-        Memeriksa sesi…
-      </div>
-    )
+    return <LoadingScreen stage="session" />
   }
 
   if (!session) {
@@ -103,11 +100,7 @@ export function RequireAuth() {
   }
 
   if (access === 'checking' || !hydrated) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">
-        Memuat data…
-      </div>
-    )
+    return <LoadingScreen stage={access === 'checking' ? 'access' : 'data'} />
   }
 
   return <Outlet />
