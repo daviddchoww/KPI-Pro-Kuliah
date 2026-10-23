@@ -19,7 +19,23 @@ const TRANSLATIONS: [RegExp, string][] = [
   [/(row-level security|permission denied)/i, 'Anda tidak punya izin untuk melakukan perubahan ini.'],
 ]
 
+// "Password should contain at least one character of each: abc..., ABC..., 012..."
+// — isi daftarnya mengikuti Password Requirements di dashboard Supabase.
+function translatePasswordRequirements(message: string): string | null {
+  const match = /should contain at least one character of each:\s*(.+)$/i.exec(message)
+  if (!match) return null
+  const parts = match[1].split(/,\s*/).map((set) => {
+    if (/^[a-z]+$/.test(set)) return 'huruf kecil'
+    if (/^[A-Z]+$/.test(set)) return 'huruf besar'
+    if (/^[0-9]+$/.test(set)) return 'angka'
+    return 'simbol (mis. !@#$)'
+  })
+  return `Password harus mengandung ${parts.join(', ')}.`
+}
+
 function translate(message: string): string {
+  const requirement = translatePasswordRequirements(message)
+  if (requirement) return requirement
   const hit = TRANSLATIONS.find(([pattern]) => pattern.test(message))
   return hit ? hit[1] : message
 }

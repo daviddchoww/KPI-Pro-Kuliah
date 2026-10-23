@@ -16,8 +16,8 @@
 - **Status: SUDAH LIVE.** Migrasi 0010–0015 diterapkan via MCP, Edge Function `delete-auth-user` v1 ACTIVE (verify_jwt), commit `6b421ce` ter-deploy (`kpi-43ajsy9rk`, Ready).
 - QC API per role setelah live: 42/42 PASS (script di scratchpad sesi, tidak di repo). Baris audit dari data uji QC dihapus manual via SQL.
 - `get_advisors` security: peringatan anon SECURITY DEFINER hilang (6 → 0). Sisa: 11 peringatan "authenticated can execute" = disengaja (helper RLS & RPC app; tiap RPC mengecek role di dalamnya), dan "Leaked password protection" (harus dinyalakan user di dashboard).
-- **Confirm email SUDAH dinyalakan user (2026-10-23).**
-- **Menunggu user (dashboard Supabase):** Site URL = `https://kpi-pro-nu.vercel.app` (cek), Leaked password protection + min password 8 (Auth → Attack Protection / Password Security).
+- **Dashboard Supabase (diatur user 2026-10-23):** Confirm email ON, Site URL = `https://kpi-pro-nu.vercel.app`, Password Requirements diatur (pesan penolakannya diterjemahkan di `supabaseError.ts`).
+- **Leaked password protection TIDAK aktif**: fitur paket Pro Supabase, project masih paket gratis. Advisor tetap memberi peringatan ini — wajar selama belum upgrade.
 - Belum: uji alur Sign Up sungguhan end-to-end (diuji via SQL rollback saja), cek tampilan UI baru per role di browser.
 
 ## SESI 2026-10-23 — QC per role
