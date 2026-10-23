@@ -13,7 +13,11 @@
 - Edge Function `supabase/functions/delete-auth-user` (hapus akun Auth; hanya Admin, hanya akun tanpa baris employees).
 - Tombol **"Reset ke Data Awal" dihapus**: bertentangan dengan audit log yang tidak boleh dihapus, dan menghapus baris employees Admin yang sedang login (tautan akun seed `auth_user_id` null → semua akun terkunci).
 - Frontend: audit tidak lagi ditulis browser (`lib/audit.ts` dihapus; `lib/auditRefresh.ts` mengambil ulang riwayat setelah tulisan sukses), antrean persetujuan dengan pilihan tautkan/karyawan baru/tolak + konfirmasi, ranking Karyawan tanpa skor, dashboard pribadi untuk Karyawan, badge "Terlambat" & warna deadline, validasi tanggal project, Done→100%, PIC hanya anggota tim, hapus penilaian (Admin), cegah duplikat periode, skor 1 desimal, badge kategori di semua item, label Aktif/Nonaktif untuk Karyawan, password min 8, terjemahan error Supabase.
-- **Status penerapan:** lihat bagian bawah sesi ini / commit terkait (migrasi + deploy harus bersamaan karena versi lama menulis audit_log dari browser).
+- **Status: SUDAH LIVE.** Migrasi 0010–0015 diterapkan via MCP, Edge Function `delete-auth-user` v1 ACTIVE (verify_jwt), commit `6b421ce` ter-deploy (`kpi-43ajsy9rk`, Ready).
+- QC API per role setelah live: 42/42 PASS (script di scratchpad sesi, tidak di repo). Baris audit dari data uji QC dihapus manual via SQL.
+- `get_advisors` security: peringatan anon SECURITY DEFINER hilang (6 → 0). Sisa: 11 peringatan "authenticated can execute" = disengaja (helper RLS & RPC app; tiap RPC mengecek role di dalamnya), dan "Leaked password protection" (harus dinyalakan user di dashboard).
+- **Menunggu user (dashboard Supabase):** nyalakan Confirm email (Auth → Sign In/Providers → Email), Site URL = `https://kpi-pro-nu.vercel.app`, Leaked password protection + min password 8 (Auth → Attack Protection / Password Security).
+- Belum: uji alur Sign Up sungguhan end-to-end (diuji via SQL rollback saja), cek tampilan UI baru per role di browser.
 
 ## SESI 2026-10-23 — QC per role
 
