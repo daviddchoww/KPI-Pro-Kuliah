@@ -1,11 +1,13 @@
 import type {
   AuditLog,
   Contribution,
+  DailyReport,
   Employee,
   KpiAssessment,
   KpiCriteria,
   ManHourEntry,
   Project,
+  ProjectAssignment,
   ProjectPhase,
   SignupRequest,
 } from '@/data/types'
@@ -335,6 +337,85 @@ export function signupRequestFromRow(row: SignupRequestRow): SignupRequest {
     email: row.email,
     nama: row.nama,
     matchedEmployeeId: row.matched_employee_id,
+    createdAt: row.created_at,
+  }
+}
+
+interface AssignmentRow {
+  id: string
+  project_id: string
+  employee_id: string
+  tanggal_masuk: string
+  tanggal_keluar: string | null
+  alasan_keluar: ProjectAssignment['alasanKeluar']
+  pindah_ke_project_id: string | null
+  created_at?: string
+}
+
+export function assignmentFromRow(row: AssignmentRow): ProjectAssignment {
+  return {
+    id: row.id,
+    projectId: row.project_id,
+    employeeId: row.employee_id,
+    tanggalMasuk: row.tanggal_masuk,
+    tanggalKeluar: row.tanggal_keluar,
+    alasanKeluar: row.alasan_keluar,
+    pindahKeProjectId: row.pindah_ke_project_id,
+    createdAt: row.created_at ?? new Date().toISOString(),
+  }
+}
+
+export function assignmentToRow(a: ProjectAssignment): AssignmentRow {
+  return {
+    id: a.id,
+    project_id: a.projectId,
+    employee_id: a.employeeId,
+    tanggal_masuk: a.tanggalMasuk,
+    tanggal_keluar: a.tanggalKeluar,
+    alasan_keluar: a.alasanKeluar,
+    pindah_ke_project_id: a.pindahKeProjectId,
+  }
+}
+
+/** Baris tabel daily_reports, atau hasil RPC get_my/review_daily_reports (+ kolom *_nama). */
+export interface DailyReportRow {
+  id: string
+  project_id: string
+  project_nama?: string
+  phase_id: string | null
+  phase_nama?: string | null
+  employee_id: string
+  employee_nama?: string
+  tanggal: string
+  pekerjaan: string
+  target: string
+  penanggung_jawab_id: string | null
+  penanggung_jawab_nama?: string | null
+  status: DailyReport['status']
+  bonus_point: number
+  catatan_pj: string | null
+  dikonfirmasi_pada: string | null
+  created_at: string
+}
+
+export function dailyReportFromRow(row: DailyReportRow): DailyReport {
+  return {
+    id: row.id,
+    projectId: row.project_id,
+    projectNama: row.project_nama,
+    phaseId: row.phase_id,
+    phaseNama: row.phase_nama,
+    employeeId: row.employee_id,
+    employeeNama: row.employee_nama,
+    tanggal: row.tanggal,
+    pekerjaan: row.pekerjaan,
+    target: row.target,
+    penanggungJawabId: row.penanggung_jawab_id,
+    penanggungJawabNama: row.penanggung_jawab_nama,
+    status: row.status,
+    bonusPoint: Number(row.bonus_point ?? 0),
+    catatanPj: row.catatan_pj ?? '',
+    dikonfirmasiPada: row.dikonfirmasi_pada,
     createdAt: row.created_at,
   }
 }

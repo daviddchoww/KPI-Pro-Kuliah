@@ -11,6 +11,7 @@ import { StatusBadge } from '@/components/common/StatusBadge'
 import { useAuditLogByEntity } from '@/data/repositories/auditLog'
 import { deleteProject, useProject } from '@/data/repositories/projects'
 import { usePermissions } from '@/data/authStore'
+import { DailyReportsCard } from '@/features/projects/DailyReportsCard'
 import { ManHourCard } from '@/features/projects/ManHourCard'
 import { PhasesCard } from '@/features/projects/PhasesCard'
 import { ProjectFormDialog } from '@/features/projects/ProjectFormDialog'
@@ -106,6 +107,10 @@ export function ProjectDetailPage() {
 
       <div className="mt-6">
         <PhasesCard project={project} />
+      </div>
+
+      <div className="mt-6">
+        <DailyReportsCard project={project} />
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">

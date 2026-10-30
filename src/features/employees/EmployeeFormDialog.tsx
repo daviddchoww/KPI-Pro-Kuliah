@@ -14,7 +14,7 @@ const employeeSchema = z.object({
   email: z.string().trim().min(1, 'Email wajib diisi').email('Format email tidak valid'),
   posisi: z.string().trim(),
   departemen: z.string().trim(),
-  role: z.enum(['employee', 'manager', 'admin']),
+  role: z.enum(['employee', 'supervisor', 'manager', 'admin']),
   tanggalBergabung: z.string(),
 });
 
@@ -157,6 +157,7 @@ export function EmployeeFormDialog({ open, onOpenChange, employee }: EmployeeFor
                 className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
               >
                 <option value="employee">Karyawan</option>
+                <option value="supervisor">Supervisor</option>
                 <option value="manager">HR/PM</option>
                 <option value="admin">Admin</option>
               </select>

@@ -1,4 +1,4 @@
-export type Role = 'employee' | 'manager' | 'admin';
+export type Role = 'employee' | 'supervisor' | 'manager' | 'admin';
 
 /**
  * Akun hasil Sign Up yang menunggu keputusan Admin (tabel signup_requests,
@@ -122,4 +122,52 @@ export interface AuditLog {
   fieldDiubah: string;           // mis. "member_ids", "manager_id", atau "Penilaian dibuat"
   nilaiLama: string | null;
   nilaiBaru: string | null;
+}
+
+export type AlasanKeluar = 'Pindah project' | 'Berhenti bekerja' | 'Project selesai';
+
+/**
+ * Riwayat penugasan karyawan di sebuah project (migrations/0017). Satu
+ * karyawan bisa masuk-keluar project yang sama beberapa kali (mis. welder
+ * hari ke-3 s.d. ke-11). `tanggalKeluar` null = masih aktif; anggota aktif
+ * juga tercermin di `Project.memberIds`.
+ */
+export interface ProjectAssignment {
+  id: string;
+  projectId: string;
+  employeeId: string;
+  tanggalMasuk: string;             // YYYY-MM-DD
+  tanggalKeluar: string | null;     // YYYY-MM-DD, inklusif
+  alasanKeluar: AlasanKeluar | null;
+  pindahKeProjectId: string | null;
+  createdAt: string;
+}
+
+export type DailyReportStatus = 'Menunggu' | 'Dikonfirmasi' | 'Ditolak';
+
+/**
+ * Laporan harian yang diisi karyawan sendiri (migrations/0017). Tidak
+ * disimpan di store/localStorage: diambil langsung dari Supabase per
+ * halaman, karena alurnya butuh data terbaru antar-user (karyawan -> PJ).
+ * Kolom *Nama hanya terisi bila diambil lewat RPC get_my_daily_reports /
+ * get_review_daily_reports.
+ */
+export interface DailyReport {
+  id: string;
+  projectId: string;
+  projectNama?: string;
+  phaseId: string | null;
+  phaseNama?: string | null;
+  employeeId: string;
+  employeeNama?: string;
+  tanggal: string;                  // YYYY-MM-DD (WIB, ditetapkan server)
+  pekerjaan: string;
+  target: string;
+  penanggungJawabId: string | null;
+  penanggungJawabNama?: string | null;
+  status: DailyReportStatus;
+  bonusPoint: number;               // 0-30, diisi penanggung jawab
+  catatanPj: string;
+  dikonfirmasiPada: string | null;
+  createdAt: string;
 }

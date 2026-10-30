@@ -2,6 +2,8 @@ import {
   BarChart3,
   ChevronLeft,
   ChevronRight,
+  ClipboardCheck,
+  ClipboardList,
   FolderKanban,
   LayoutGrid,
   LogOut,
@@ -24,15 +26,21 @@ import { APP_NAME } from '@/constants/brand'
 
 const SIDEBAR_COLLAPSED_KEY = 'kpi-pro:sidebar-collapsed'
 
-// editorOnly: hanya Admin & HR/PM (route-nya dijaga RequireEditor, datanya RLS).
-const navItems = [
-  { label: 'Dashboard', to: '/dashboard', icon: LayoutGrid, editorOnly: false },
-  { label: 'Projects', to: '/projects', icon: FolderKanban, editorOnly: true },
-  { label: 'Karyawan', to: '/karyawan', icon: Users, editorOnly: true },
-  { label: 'KPI Karyawan', to: '/kpi', icon: BarChart3, editorOnly: true },
-  { label: 'Ranking', to: '/ranking', icon: Trophy, editorOnly: true },
-  { label: 'Kriteria KPI', to: '/kriteria', icon: Star, editorOnly: true },
-  { label: 'Profil Saya', to: '/profil', icon: UserCircle, editorOnly: false },
+// access: siapa yang melihat menu ini (route-nya juga dijaga, datanya RLS).
+// - editor   : Admin & HR/PM (RequireEditor)
+// - reviewer : Admin, HR/PM, Supervisor (RequireReviewer)
+// - assessed : yang punya dashboard KPI (semua kecuali Supervisor)
+type NavAccess = 'all' | 'editor' | 'reviewer' | 'assessed'
+const navItems: { label: string; to: string; icon: typeof LayoutGrid; access: NavAccess }[] = [
+  { label: 'Dashboard', to: '/dashboard', icon: LayoutGrid, access: 'assessed' },
+  { label: 'Laporan Harian', to: '/laporan-harian', icon: ClipboardList, access: 'all' },
+  { label: 'Konfirmasi Laporan', to: '/konfirmasi-laporan', icon: ClipboardCheck, access: 'reviewer' },
+  { label: 'Projects', to: '/projects', icon: FolderKanban, access: 'editor' },
+  { label: 'Karyawan', to: '/karyawan', icon: Users, access: 'editor' },
+  { label: 'KPI Karyawan', to: '/kpi', icon: BarChart3, access: 'editor' },
+  { label: 'Ranking', to: '/ranking', icon: Trophy, access: 'editor' },
+  { label: 'Kriteria KPI', to: '/kriteria', icon: Star, access: 'editor' },
+  { label: 'Profil Saya', to: '/profil', icon: UserCircle, access: 'all' },
 ]
 
 interface SidebarProps {
@@ -44,9 +52,14 @@ interface SidebarProps {
 export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
   const navigate = useNavigate()
   const currentEmployee = useCurrentEmployee()
-  const { isEditor } = usePermissions()
+  const { isEditor, isReviewer, isSupervisor } = usePermissions()
   const photoUrl = useAvatarUrl(currentEmployee?.fotoPath)
-  const visibleNavItems = navItems.filter((item) => isEditor || !item.editorOnly)
+  const visibleNavItems = navItems.filter((item) => {
+    if (item.access === 'editor') return isEditor
+    if (item.access === 'reviewer') return isReviewer
+    if (item.access === 'assessed') return !isSupervisor
+    return true
+  })
   const [collapsed, setCollapsed] = useState(() => {
     return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true'
   })

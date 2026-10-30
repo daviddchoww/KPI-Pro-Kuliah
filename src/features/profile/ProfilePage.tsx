@@ -21,6 +21,7 @@ import {
 const ROLE_LABEL: Record<Employee['role'], string> = {
   admin: 'Admin',
   manager: 'HR / PM',
+  supervisor: 'Supervisor',
   employee: 'Karyawan',
 }
 

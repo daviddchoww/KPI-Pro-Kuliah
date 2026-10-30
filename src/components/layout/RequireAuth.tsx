@@ -57,12 +57,15 @@ export function RequireAuth() {
       setResult({ key, access: 'member' })
 
       const store = useKpiStore.getState()
-      const { employees, projects, phases, manHours, contributions, criteria, assessments, auditLog } =
-        store
+      const {
+        employees, projects, phases, manHours, contributions, criteria, assessments, auditLog, assignments,
+      } = store
 
       void loadInitialData({
         employees, projects, phases, manHours,
         contributions, criteria, assessments, auditLog,
+        // Salinan localStorage lama (sebelum migrations/0017) belum punya kolom ini.
+        assignments: assignments ?? [],
       }).then((result) => {
         const { hydrate, markHydrated, setSyncStatus, syncQueue } = useKpiStore.getState()
         const hasPending = syncQueue.length > 0

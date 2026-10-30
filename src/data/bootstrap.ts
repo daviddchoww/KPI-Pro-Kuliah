@@ -4,6 +4,8 @@ import { toErrorMessage } from '@/lib/supabaseError'
 import { AUDIT_PUBLIC_COLUMNS } from '@/lib/auditRefresh'
 import { seedData, type SeedData } from '@/data/seed'
 import {
+  assignmentFromRow,
+  assignmentToRow,
   assessmentFromRow,
   assessmentToRow,
   auditLogFromRow,
@@ -43,6 +45,7 @@ async function uploadAll(data: SeedData): Promise<void> {
     ['project_phases', data.phases.map(phaseToRow)],
     ['man_hours', data.manHours.map(manHourToRow)],
     ['contributions', data.contributions.map(contributionToRow)],
+    ['project_assignments', data.assignments.map(assignmentToRow)],
     ['kpi_assessments', data.assessments.map(assessmentToRow)],
   ]
 
@@ -59,7 +62,7 @@ async function uploadAll(data: SeedData): Promise<void> {
 const EMPLOYEE_PUBLIC_COLUMNS =
   'id, nama, posisi, departemen, role, tanggal_bergabung, auth_user_id, telepon, foto_path'
 
-const DATA_PARTS = 11
+const DATA_PARTS = 12
 
 interface LoadProgressState {
   /** Jumlah bagian data (query) yang sudah selesai diambil. */
@@ -98,6 +101,7 @@ async function fetchAllData(): Promise<{ data: SeedData; signupRequests: SignupR
     employeeEmails,
     auditEmails,
     signupRequests,
+    assignments,
   ] = await Promise.all([
     track('Data karyawan', supabase.from('employees').select(EMPLOYEE_PUBLIC_COLUMNS)),
     track('Project', supabase.from('projects').select('*')),
@@ -110,6 +114,7 @@ async function fetchAllData(): Promise<{ data: SeedData; signupRequests: SignupR
     track('Email karyawan', supabase.rpc('get_employee_emails')),
     track('Email riwayat', supabase.rpc('get_audit_user_emails')),
     track('Antrean pendaftaran', supabase.from('signup_requests').select('*')),
+    track('Penugasan project', supabase.from('project_assignments').select('*')),
   ])
 
   // Satu tabel gagal = skema belum lengkap; jangan diam-diam tampilkan data
@@ -126,6 +131,7 @@ async function fetchAllData(): Promise<{ data: SeedData; signupRequests: SignupR
     employeeEmails,
     auditEmails,
     signupRequests,
+    assignments,
   ]) {
     if (result.error) throw result.error
   }
@@ -155,6 +161,7 @@ async function fetchAllData(): Promise<{ data: SeedData; signupRequests: SignupR
       auditLog: (auditLog.data ?? []).map((row) =>
         auditLogFromRow({ ...row, user_email: auditEmailById.get(row.id) }),
       ),
+      assignments: (assignments.data ?? []).map(assignmentFromRow),
     },
     signupRequests: (signupRequests.data ?? []).map(signupRequestFromRow),
   }

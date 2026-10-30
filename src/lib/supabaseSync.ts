@@ -22,6 +22,7 @@ export type TableName =
   | 'project_phases'
   | 'man_hours'
   | 'contributions'
+  | 'project_assignments'
   | 'kpi_criteria'
   | 'kpi_assessments'
   // Hanya untuk antrean lama yang masih tersimpan di localStorage: audit_log

@@ -2,8 +2,11 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { RequireAuth } from '@/components/layout/RequireAuth'
 import { RequireEditor } from '@/components/layout/RequireEditor'
+import { RequireReviewer } from '@/components/layout/RequireReviewer'
 import { CriteriaPage } from '@/features/criteria/CriteriaPage'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
+import { MyDailyReportsPage } from '@/features/daily-reports/MyDailyReportsPage'
+import { ReviewReportsPage } from '@/features/daily-reports/ReviewReportsPage'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { SignUpPage } from '@/features/auth/SignUpPage'
 import { EmployeeDetailPage } from '@/features/employees/EmployeeDetailPage'
@@ -28,6 +31,10 @@ function App() {
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/profil" element={<ProfilePage />} />
+          <Route path="/laporan-harian" element={<MyDailyReportsPage />} />
+          <Route element={<RequireReviewer />}>
+            <Route path="/konfirmasi-laporan" element={<ReviewReportsPage />} />
+          </Route>
           <Route element={<RequireEditor />}>
             <Route path="/projects" element={<ProjectListPage />} />
             <Route path="/projects/:id" element={<ProjectDetailPage />} />

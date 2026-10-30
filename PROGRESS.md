@@ -6,6 +6,19 @@
 
 ---
 
+## SESI 2026-10-30 — Laporan Harian, role Supervisor, penugasan project (terbaru)
+
+- **Migrasi `0017_daily_reports_and_assignments`** (SUDAH LIVE via MCP, setelah 27 skenario lolos dalam transaksi ROLLBACK + 15 skenario tambahan untuk penugasan):
+  - Role baru **`supervisor`** (Supervisor/QC): bukan editor, tidak dinilai KPI. `is_member()` diperluas, helper baru `is_reviewer()` (Admin/HR-PM/Supervisor) & `today_wib()`.
+  - Tabel **`project_assignments`**: riwayat masuk/keluar karyawan per project (tanggal masuk, tanggal keluar inklusif, alasan: Pindah project / Berhenti bekerja / Project selesai, project tujuan). Satu penugasan aktif per karyawan per project. Backfill dari `member_ids` lama (4 baris). `projects.member_ids` tetap = anggota aktif (ditulis app).
+  - Tabel **`daily_reports`**: diisi karyawan SENDIRI per tahapan: pekerjaan hari ini, target (teks), penanggung jawab (dipilih karyawan dari Admin/HR-PM/Supervisor). Boleh beberapa laporan per hari. Tanggal dipaksa hari ini (WIB) oleh server; harus sedang ditugaskan di project itu. PJ (atau Admin) mengonfirmasi/menolak + **bonus point 0–30**. Laporan ditolak lalu diperbaiki → otomatis Menunggu lagi. Terkonfirmasi tidak bisa diubah/dihapus pemilik. Semua aturan di trigger `guard_daily_report`.
+  - RPC: `get_my_active_projects`, `get_my_report_phases`, `get_report_reviewers`, `get_my_daily_reports`, `get_review_daily_reports` (Admin `p_all`).
+- **Frontend:** menu **Laporan Harian** (`/laporan-harian`, semua role) & **Konfirmasi Laporan** (`/konfirmasi-laporan`, Admin/HR-PM/Supervisor; pilih banyak → konfirmasi sekaligus). Supervisor tidak punya Dashboard KPI (diarahkan ke Konfirmasi). Detail project: kartu **Tim & Penugasan** (tambah dengan tanggal masuk, keluarkan/pindahkan ke project berjalan, riwayat keluar + durasi hari) dan kartu **Laporan Harian** (per tahapan / rekap per karyawan: jumlah dikonfirmasi & total bonus, daftar yang belum lapor hari ini). Form edit project tidak lagi mengubah anggota tim (lewat kartu Tim supaya tanggalnya tercatat). Laporan harian **tidak** disimpan di store/localStorage — selalu dibaca langsung dari Supabase.
+- Role Supervisor dipilih di Karyawan → Edit → Role (khusus Admin).
+- Build + 30 test lolos. QC API dari Node tidak bisa (workspace & laptop tidak bisa menjangkau Supabase), jadi QC per role dijalankan sebagai sesi `authenticated` di DB (ROLLBACK). Data uji bersih.
+- **Belum:** belum di-push (sesuai permintaan) — cek dulu di `npm run dev`. Bonus point belum masuk ke perhitungan skor KPI (baru direkap per project). Belum ada notifikasi ke PJ saat laporan masuk.
+
+
 ## SESI 2026-10-23 (lanjutan 2) — Tahap 1: akses per role + halaman Profil (terbaru)
 
 - **Migrasi `0016_role_access_and_profile`** (SUDAH LIVE via MCP): policy baca `projects`, `project_phases`, `man_hours`, `contributions`, `kpi_criteria` → `is_editor()`; `employees_read` → editor atau baris sendiri; `get_kpi_ranking()` hanya editor & hanya role employee; trigger `enforce_kpi_assessee_role` (Admin/HR-PM tidak bisa dinilai); kolom `employees.telepon` (+ CHECK format) & `employees.foto_path`; RPC `update_my_phone`, `set_my_photo`, `get_my_assessment_criteria`, `get_my_assessors`; trigger `guard_employee_photo` (foto hanya diganti pemiliknya); bucket privat `avatars` (2 MB, jpg/png/webp, path `<employee_id>/<file>`, baca pemilik+editor, tulis pemilik).

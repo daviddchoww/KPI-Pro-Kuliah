@@ -72,6 +72,7 @@ export async function deleteEmployee(id: string): Promise<DeleteEmployeeResult> 
     // man_hours: ON DELETE CASCADE, pic_id: ON DELETE SET NULL).
     contributions: s.contributions.filter((c) => c.employeeId !== id),
     manHours: s.manHours.filter((m) => m.employeeId !== id),
+    assignments: (s.assignments ?? []).filter((a) => a.employeeId !== id),
     phases: s.phases.map((ph) => (ph.picId === id ? { ...ph, picId: null } : ph)),
   }))
   for (const project of updatedProjects) {

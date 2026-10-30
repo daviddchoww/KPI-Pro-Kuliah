@@ -1,7 +1,7 @@
 import { isSameMonth, parseISO } from 'date-fns'
 import { BarChart3, FolderKanban, Trophy, Users } from 'lucide-react'
 import { Bar, BarChart, Cell, ResponsiveContainer, XAxis, YAxis } from 'recharts'
-import { Link } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { DataCard } from '@/components/common/DataCard'
 import { EmptyState } from '@/components/common/EmptyState'
 import { GaugeChart } from '@/components/common/GaugeChart'
@@ -22,7 +22,9 @@ import { formatDate } from '@/lib/format'
 import { averageScore, getRating } from '@/lib/scoring'
 
 export function DashboardPage() {
-  const { isEditor } = usePermissions()
+  const { isEditor, isSupervisor } = usePermissions()
+  // Supervisor tidak dinilai KPI: halaman utamanya antrean konfirmasi laporan.
+  if (isSupervisor) return <Navigate to="/konfirmasi-laporan" replace />
   return isEditor ? <EditorDashboard /> : <EmployeeDashboard />
 }
 

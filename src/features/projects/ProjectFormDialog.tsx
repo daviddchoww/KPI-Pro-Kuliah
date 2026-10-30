@@ -1,10 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { format } from 'date-fns';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { ScoreSlider } from '@/components/common/ScoreSlider';
 import { Dialog } from '@/components/ui/dialog';
 import { PROJECT_STATUSES } from '@/constants/statuses';
+import { assignEmployee } from '@/data/repositories/assignments';
 import { useEmployees } from '@/data/repositories/employees';
 import { createProject, updateProject } from '@/data/repositories/projects';
 import type { Project } from '@/data/types';
@@ -131,9 +133,17 @@ export function ProjectFormDialog({ open, onOpenChange, project }: ProjectFormDi
     };
 
     if (project) {
-      updateProject(project.id, payload);
+      // Anggota tim tidak diubah dari form edit: masuk/keluar dicatat lewat
+      // kartu Tim supaya tanggal penugasannya tersimpan (migrations/0017).
+      const { memberIds: _memberIds, ...rest } = payload;
+      updateProject(project.id, rest);
     } else {
-      createProject(payload);
+      const tanggalMasuk = values.tanggalMulai || format(new Date(), 'yyyy-MM-dd');
+      createProject(payload, (created) => {
+        for (const employeeId of created.memberIds) {
+          assignEmployee(created.id, employeeId, tanggalMasuk);
+        }
+      });
     }
     onOpenChange(false);
   }
@@ -261,8 +271,15 @@ export function ProjectFormDialog({ open, onOpenChange, project }: ProjectFormDi
           />
         </div>
 
+        {isEdit ? (
+          <p className="rounded-lg border border-dashed border-border p-3 text-xs text-muted-foreground">
+            Anggota tim dikelola di kartu <span className="font-medium text-foreground">Tim &amp; Penugasan</span>{' '}
+            pada halaman project: tambah karyawan dengan tanggal masuk, keluarkan, atau pindahkan ke project lain.
+          </p>
+        ) : (
         <div>
           <p className="text-sm font-medium text-foreground">Anggota Tim</p>
+          <p className="text-xs text-muted-foreground">Tercatat masuk sejak tanggal mulai project (atau hari ini).</p>
           <div className="mt-1 max-h-40 space-y-1 overflow-y-auto rounded-lg border border-border p-3">
             {employees.map((e) => (
               <label key={e.id} className="flex items-center gap-2 text-sm text-foreground">
@@ -277,6 +294,7 @@ export function ProjectFormDialog({ open, onOpenChange, project }: ProjectFormDi
             ))}
           </div>
         </div>
+        )}
 
         <div className="flex justify-end gap-2 pt-2">
           <button

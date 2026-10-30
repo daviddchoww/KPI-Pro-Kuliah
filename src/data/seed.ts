@@ -6,6 +6,7 @@ import type {
   KpiCriteria,
   ManHourEntry,
   Project,
+  ProjectAssignment,
   ProjectPhase,
 } from '@/data/types';
 
@@ -376,6 +377,22 @@ function buildAuditLog(): AuditLog[] {
   ];
 }
 
+// Penugasan awal = anggota tim seed, masuk sejak tanggal mulai project.
+function buildAssignments(projects: Project[]): ProjectAssignment[] {
+  return projects.flatMap((p) =>
+    p.memberIds.map((employeeId) => ({
+      id: crypto.randomUUID(),
+      projectId: p.id,
+      employeeId,
+      tanggalMasuk: p.tanggalMulai ?? p.createdAt.slice(0, 10),
+      tanggalKeluar: null,
+      alasanKeluar: null,
+      pindahKeProjectId: null,
+      createdAt: p.createdAt,
+    })),
+  );
+}
+
 export interface SeedData {
   employees: Employee[];
   projects: Project[];
@@ -385,20 +402,23 @@ export interface SeedData {
   criteria: KpiCriteria[];
   assessments: KpiAssessment[];
   auditLog: AuditLog[];
+  assignments: ProjectAssignment[];
 }
 
 // Selalu bangun array baru setiap dipanggil, supaya resetToSeed() di store
 // tidak membagikan referensi objek dengan state yang sedang berjalan.
 export function seedData(): SeedData {
   const criteria = buildCriteria();
+  const projects = buildProjects();
   return {
     employees: buildEmployees(),
-    projects: buildProjects(),
+    projects,
     phases: buildPhases(),
     manHours: buildManHours(),
     contributions: buildContributions(),
     criteria,
     assessments: buildAssessments(criteria),
     auditLog: buildAuditLog(),
+    assignments: buildAssignments(projects),
   };
 }

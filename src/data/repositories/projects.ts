@@ -13,14 +13,22 @@ export function useProject(id: string | undefined): Project | undefined {
   return useKpiStore((s) => (id ? s.projects.find((p) => p.id === id) : undefined))
 }
 
-export function createProject(input: Omit<Project, 'id' | 'createdAt'>): Project {
+/**
+ * `afterSaved` dipanggil setelah percobaan insert ke Supabase selesai (sukses
+ * atau masuk antrean), untuk menulis baris anak yang butuh FK ke project ini
+ * — mis. penugasan anggota tim (repositories/assignments.ts).
+ */
+export function createProject(
+  input: Omit<Project, 'id' | 'createdAt'>,
+  afterSaved?: (project: Project) => void,
+): Project {
   const project: Project = {
     ...input,
     id: crypto.randomUUID(),
     createdAt: new Date().toISOString(),
   }
   useKpiStore.setState((s) => ({ projects: [...s.projects, project] }))
-  void syncInsert('projects', projectToRow(project))
+  void syncInsert('projects', projectToRow(project)).then(() => afterSaved?.(project))
   return project
 }
 
@@ -44,6 +52,9 @@ export function deleteProject(id: string): void {
     phases: s.phases.filter((ph) => ph.projectId !== id),
     manHours: s.manHours.filter((m) => m.projectId !== id),
     contributions: s.contributions.filter((c) => c.projectId !== id),
+    assignments: (s.assignments ?? [])
+      .filter((a) => a.projectId !== id)
+      .map((a) => (a.pindahKeProjectId === id ? { ...a, pindahKeProjectId: null } : a)),
     assessments: s.assessments.map((a) => (a.projectId === id ? { ...a, projectId: null } : a)),
   }))
   // Hapus baris project di Supabase; phases/man_hours/contributions ikut

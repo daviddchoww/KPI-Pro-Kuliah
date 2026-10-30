@@ -69,6 +69,7 @@ export const useKpiStore = create<KpiProState>()(
         criteria: state.criteria,
         assessments: state.assessments,
         auditLog: state.auditLog,
+        assignments: state.assignments,
         // Antrean gagal-kirim wajib ikut persist: kalau tidak, menutup tab
         // sebelum sempat retry membuat perubahan itu hilang tanpa jejak.
         syncQueue: state.syncQueue,

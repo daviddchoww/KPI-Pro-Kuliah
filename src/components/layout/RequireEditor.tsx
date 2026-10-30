@@ -8,6 +8,6 @@ import { usePermissions } from '@/data/authStore'
  */
 export function RequireEditor() {
   const { isEditor } = usePermissions()
-  if (!isEditor) return <Navigate to="/profil" replace />
+  if (!isEditor) return <Navigate to="/laporan-harian" replace />
   return <Outlet />
 }

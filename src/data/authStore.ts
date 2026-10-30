@@ -50,6 +50,10 @@ export interface Permissions {
   isEditor: boolean
   /** Karyawan: view-only. */
   isKaryawan: boolean
+  /** Supervisor/QC: bukan editor; mengonfirmasi laporan harian (migrations/0017). */
+  isSupervisor: boolean
+  /** Boleh dipilih jadi penanggung jawab laporan harian: Admin, HR/PM, Supervisor. */
+  isReviewer: boolean
 }
 
 export function usePermissions(): Permissions {
@@ -59,5 +63,7 @@ export function usePermissions(): Permissions {
     isAdmin: role === 'admin',
     isEditor: role === 'admin' || role === 'manager',
     isKaryawan: role === 'employee',
+    isSupervisor: role === 'supervisor',
+    isReviewer: role === 'admin' || role === 'manager' || role === 'supervisor',
   }
 }
