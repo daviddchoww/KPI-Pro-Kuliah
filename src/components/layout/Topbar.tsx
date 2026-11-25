@@ -33,7 +33,7 @@ export function Topbar({ menuOpen, onOpenMenu }: TopbarProps) {
         </button>
 
         <Link to="/" className="flex items-center gap-2 md:hidden" aria-label={`${APP_NAME} — beranda`}>
-          <BrandLogo className="size-7" />
+          <BrandLogo title="" className="size-8" />
         </Link>
 
         <nav aria-label="Breadcrumb" className="min-w-0 flex-1">

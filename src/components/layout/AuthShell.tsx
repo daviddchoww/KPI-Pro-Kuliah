@@ -36,9 +36,7 @@ export function AuthShell({ children }: AuthShellProps) {
         </svg>
 
         <div className="relative flex items-center gap-3">
-          <span className="flex size-12 items-center justify-center rounded-2xl bg-white/[0.06] ring-1 ring-white/10">
-            <BrandLogo variant="onDark" className="size-8" />
-          </span>
+          <BrandLogo title="" className="size-12 drop-shadow-[0_6px_20px_rgba(45,212,191,0.3)]" />
           <div className="leading-tight">
             <p className="text-lg font-extrabold tracking-tight">{APP_NAME}</p>
             <p className="text-sm text-sidebar-muted">{COMPANY_NAME}</p>
@@ -76,7 +74,7 @@ export function AuthShell({ children }: AuthShellProps) {
       <main className="relative flex flex-col px-4 py-6 sm:px-8">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5 lg:invisible">
-            <BrandLogo className="size-9" />
+            <BrandLogo title="" className="size-9" />
             <div className="leading-tight">
               <p className="text-sm font-extrabold tracking-tight text-foreground">{APP_NAME}</p>
               <p className="text-xs text-muted-foreground">{COMPANY_NAME}</p>

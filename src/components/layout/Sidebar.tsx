@@ -72,9 +72,7 @@ export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
     >
 
       <div className={cn('relative flex h-16 shrink-0 items-center gap-3 px-4', collapsed && 'md:justify-center md:px-0')}>
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] ring-1 ring-white/10">
-          <BrandLogo variant="onDark" className="size-7" />
-        </span>
+        <BrandLogo title="" className="size-10 drop-shadow-[0_4px_14px_rgba(45,212,191,0.25)]" />
         <div className={cn('min-w-0 leading-tight', hideWhenCollapsed)}>
           <p className="truncate text-[15px] font-extrabold tracking-tight">{APP_NAME}</p>
           <p className="truncate text-xs text-sidebar-muted">{COMPANY_NAME}</p>

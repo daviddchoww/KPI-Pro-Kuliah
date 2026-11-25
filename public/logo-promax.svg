@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="pmx-bg" x1="6" y1="4" x2="60" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2DD4BF"/>
+      <stop offset="0.55" stop-color="#0F766E"/>
+      <stop offset="1" stop-color="#0B3B5C"/>
+    </linearGradient>
+    <linearGradient id="pmx-shine" x1="32" y1="0" x2="32" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#pmx-bg)"/>
+  <rect width="64" height="64" rx="16" fill="url(#pmx-shine)"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.25" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.5"/>
+  <!-- "P": batang = bar KPI, mangkuk = lengkung naik -->
+  <path d="M22.5 46V18.5H35a10.5 10.5 0 0 1 0 21H29" stroke="#FFFFFF" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- titik data / puncak performa -->
+  <circle cx="45.5" cy="46" r="5" fill="#FBBF24"/>
+  <circle cx="45.5" cy="46" r="5" stroke="#0B3B5C" stroke-opacity="0.25" stroke-width="1"/>
+</svg>
