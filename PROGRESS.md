@@ -24,9 +24,14 @@
 - **Verifikasi:** 47 test lolos (30 lama + 17 baru: tema, button, nav per role), `tsc`/lint/build bersih.
   QA visual dengan Edge headless di 390/820/1440 px, terang & gelap, role Karyawan dan HR/PM
   (sesi disimulasikan lewat hook dev `window.__kpiQa`, data seed, mode offline).
-- **Backend baru (BELUM dibuat):** Supabase project baru → migrasi 0001–0017 → (opsional)
-  `supabase/demo_data.sql` (dibuat otomatis dari `seed.ts`) → daftar akun → `supabase/bootstrap_admin.sql`.
-  Lalu Vercel project baru + env `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY`. Langkah lengkap di README.
+- **LIVE (2026-11-25):** https://kpi-promax.vercel.app — Vercel akun `davidchow897`, project `davidchow897s-projects/kpi-promax`
+  (deploy CLI: `npx vercel@latest deploy --prod --yes --build-env VITE_SUPABASE_URL=... --build-env VITE_SUPABASE_ANON_KEY=...`;
+  folder sudah di-`vercel link`, `.vercel/` lokal & di-gitignore). Deployment publik (HTTP 200).
+- **Supabase Promax:** project `logggtfmidkqnidvfqxv` (org DavidChow897, nama tampilan "KPI Pro" — BUKAN project V0.1
+  `ifqprxfyfdadkohrslak`). Kunci yang dipakai app = publishable key (`sb_publishable_...`). Migrasi 0001–0017 + `demo_data.sql`
+  dijalankan via SQL Editor (cek: 5 karyawan, 8 kriteria, 3 project, 1 penilaian). Site URL = domain Vercel di atas.
+- **Belum:** Admin pertama (user daftar dulu → `supabase/bootstrap_admin.sql`), deploy Edge Function `delete-auth-user`,
+  Redirect URLs, keputusan "Confirm email".
 - **Belum dicek di backend sungguhan:** alur Laporan Harian/Konfirmasi dengan data asli
   (di QA offline RPC-nya gagal, wajar), unggah foto profil, dan Edge Function.
 
