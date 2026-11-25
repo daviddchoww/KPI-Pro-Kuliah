@@ -1,60 +1,152 @@
 @import "tailwindcss";
 
-:root {
-  --radius: 0.5rem;
+/* Dark mode berbasis class (src/lib/theme.ts + skrip awal di index.html). */
+@custom-variant dark (&:where(.dark, .dark *));
 
-  /* KPI Pro theme tokens — spec section 7 */
-  --background: #f8fafc;
+/*
+ * KPI Promax — design system "Maritime Command"
+ * (spec docs/superpowers/specs/2026-11-25-kpi-promax-design.md §4).
+ * Komponen hanya boleh memakai token di bawah, bukan hex/palet Tailwind mentah.
+ */
+:root {
+  --radius: 0.75rem;
+
+  --background: #f4f7fb;
   --foreground: #0f172a;
   --card: #ffffff;
   --card-foreground: #0f172a;
   --popover: #ffffff;
   --popover-foreground: #0f172a;
-  --primary: #2563eb;
+  --surface: #ffffff;
+  --primary: #0f766e;
   --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
+  --secondary: #e8eef5;
   --secondary-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #f1f5f9;
-  --accent-foreground: #0f172a;
+  --muted: #eef2f7;
+  --muted-foreground: #475569;
+  --text-secondary: #475569;
+  --accent: #b45309;
+  --accent-foreground: #ffffff;
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
-  /* Dipakai banner status sinkronisasi (SyncStatusBanner) */
-  --warning: #d97706;
+  --warning: #b45309;
   --warning-foreground: #92400e;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #2563eb;
+  --success: #15803d;
+  --success-foreground: #ffffff;
+  --info: #2563eb;
+  --border: #dde3ec;
+  --input: #cfd8e3;
+  --ring: #0f766e;
 
-  --sidebar: #0f172a;
-  --sidebar-foreground: #f8fafc;
-  --surface: #ffffff;
-  --text-secondary: #64748b;
+  --sidebar: #0b1b33;
+  --sidebar-foreground: #e6edf7;
+  --sidebar-muted: #94a3b8;
+  --sidebar-hover: rgb(255 255 255 / 0.06);
+  --sidebar-border: rgb(255 255 255 / 0.08);
+  --sidebar-active: #2dd4bf;
 
-  /* Badge status project */
   --status-planning: #2563eb;
-  --status-ongoing: #16a34a;
-  --status-review: #9333ea;
-  --status-revision: #ea580c;
+  --status-ongoing: #15803d;
+  --status-review: #7e22ce;
+  --status-revision: #c2410c;
   --status-completed: #0f766e;
   --status-delayed: #dc2626;
 
-  /* Badge role */
   --role-employee: #2563eb;
-  --role-manager: #9333ea;
-  --role-supervisor: #0d9488;
+  --role-manager: #7e22ce;
+  --role-supervisor: #0f766e;
   --role-admin: #b45309;
 
-  /* Badge rating */
-  --rating-top: #d97706;
+  --rating-top: #b45309;
   --rating-average: #2563eb;
   --rating-need: #dc2626;
 
   --deadline: #dc2626;
+
+  --medal-gold: #d4a017;
+  --medal-silver: #94a3b8;
+  --medal-bronze: #b87333;
+
+  --chart-1: #0f766e;
+  --chart-2: #2563eb;
+  --chart-3: #b45309;
+  --chart-4: #7e22ce;
+  --chart-grid: #e2e8f0;
+
+  --elev-1: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.06);
+  --elev-2: 0 4px 12px -2px rgb(15 23 42 / 0.08), 0 2px 4px -2px rgb(15 23 42 / 0.06);
+  --elev-3: 0 20px 40px -12px rgb(15 23 42 / 0.25);
+  --glow: color-mix(in oklab, var(--primary) 9%, transparent);
+}
+
+.dark {
+  --background: #0a1222;
+  --foreground: #e6edf7;
+  --card: #111c30;
+  --card-foreground: #e6edf7;
+  --popover: #132038;
+  --popover-foreground: #e6edf7;
+  --surface: #111c30;
+  --primary: #2dd4bf;
+  --primary-foreground: #042f2e;
+  --secondary: #1a2740;
+  --secondary-foreground: #e6edf7;
+  --muted: #18243a;
+  --muted-foreground: #9aa8bd;
+  --text-secondary: #9aa8bd;
+  --accent: #fbbf24;
+  --accent-foreground: #1c1400;
+  --destructive: #f87171;
+  --destructive-foreground: #1f0606;
+  --warning: #fbbf24;
+  --warning-foreground: #fcd34d;
+  --success: #4ade80;
+  --success-foreground: #052e16;
+  --info: #60a5fa;
+  --border: #22314a;
+  --input: #2c3d5a;
+  --ring: #2dd4bf;
+
+  --sidebar: #070e1b;
+  --sidebar-foreground: #e6edf7;
+  --sidebar-muted: #8a9ab0;
+  --sidebar-hover: rgb(255 255 255 / 0.05);
+  --sidebar-border: rgb(255 255 255 / 0.07);
+  --sidebar-active: #2dd4bf;
+
+  --status-planning: #60a5fa;
+  --status-ongoing: #4ade80;
+  --status-review: #c084fc;
+  --status-revision: #fb923c;
+  --status-completed: #2dd4bf;
+  --status-delayed: #f87171;
+
+  --role-employee: #60a5fa;
+  --role-manager: #c084fc;
+  --role-supervisor: #2dd4bf;
+  --role-admin: #fbbf24;
+
+  --rating-top: #fbbf24;
+  --rating-average: #60a5fa;
+  --rating-need: #f87171;
+
+  --deadline: #f87171;
+
+  --chart-1: #2dd4bf;
+  --chart-2: #60a5fa;
+  --chart-3: #fbbf24;
+  --chart-4: #c084fc;
+  --chart-grid: #22314a;
+
+  --elev-1: 0 0 0 1px rgb(255 255 255 / 0.02);
+  --elev-2: 0 8px 24px -8px rgb(0 0 0 / 0.5);
+  --elev-3: 0 24px 48px -12px rgb(0 0 0 / 0.7);
+  --glow: color-mix(in oklab, var(--primary) 7%, transparent);
 }
 
 @theme inline {
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -73,12 +165,19 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-info: var(--info);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
 
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-hover: var(--sidebar-hover);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-active: var(--sidebar-active);
   --color-surface: var(--surface);
   --color-text-secondary: var(--text-secondary);
 
@@ -100,14 +199,104 @@
 
   --color-deadline: var(--deadline);
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --color-medal-gold: var(--medal-gold);
+  --color-medal-silver: var(--medal-silver);
+  --color-medal-bronze: var(--medal-bronze);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+
+  --shadow-card: var(--elev-1);
+  --shadow-raised: var(--elev-2);
+  --shadow-overlay: var(--elev-3);
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: calc(var(--radius) - 2px);
+  --radius-xl: var(--radius);
+  --radius-2xl: calc(var(--radius) + 4px);
+
+  --animate-fade-up: fade-up 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-fade-in: fade-in 0.2s ease-out both;
+  --animate-pop-in: pop-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-slide-in-left: slide-in-left 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: translate(-50%, -48%) scale(0.97); }
+    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  }
+  @keyframes slide-in-left {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(0); }
+  }
 }
 
-body {
-  @apply bg-background text-foreground;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+    background-image: radial-gradient(1100px 420px at 100% -8%, var(--glow), transparent 70%);
+    background-attachment: fixed;
+  }
+
+  h1, h2, h3, h4 {
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 25%, transparent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* Input/tombol punya ring sendiri; jangan dobel dengan outline global. */
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: none;
+  }
+
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  input[type='range'] {
+    accent-color: var(--primary);
+  }
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: var(--primary);
+  }
+
+  /* Scrollbar halus, mengikuti tema. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 35%, transparent) transparent;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Layar loading "berlayar" (components/layout/LoadingScreen.tsx) */
@@ -121,12 +310,33 @@ body {
   50% { transform: translate(-50%, -5px) rotate(3deg); }
 }
 
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
 .animate-wave-slow { animation: wave-drift 9s linear infinite; }
 .animate-wave-fast { animation: wave-drift 5s linear infinite; }
 .animate-ship-bob { animation: ship-bob 2.4s ease-in-out infinite; }
 
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--muted) 25%,
+    color-mix(in oklab, var(--muted) 55%, var(--card)) 50%,
+    var(--muted) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-wave-slow,
-  .animate-wave-fast,
-  .animate-ship-bob { animation: none; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
