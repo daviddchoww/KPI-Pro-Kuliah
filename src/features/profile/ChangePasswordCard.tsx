@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { DataCard } from '@/components/common/DataCard'
 import { changeMyPassword } from '@/lib/profile'
-import { inputClass } from '@/components/ui/field'
+import { PasswordInput } from '@/components/ui/password-input'
 import { buttonVariants } from '@/components/ui/button-variants'
 
 const passwordSchema = z
@@ -66,12 +66,10 @@ export function ChangePasswordCard({ email, className }: ChangePasswordCardProps
             <label htmlFor={`pw-${field.name}`} className="text-sm font-medium text-foreground">
               {field.label}
             </label>
-            <input
+            <PasswordInput
               id={`pw-${field.name}`}
-              type="password"
               autoComplete={field.autoComplete}
               {...register(field.name)}
-              className={inputClass}
             />
             {errors[field.name] && (
               <p className="mt-1 text-xs text-destructive">{errors[field.name]?.message}</p>
@@ -87,7 +85,7 @@ export function ChangePasswordCard({ email, className }: ChangePasswordCardProps
             {submitting ? 'Memproses…' : 'Ganti Password'}
           </button>
           {message && (
-            <p className={`text-sm ${message.ok ? 'text-emerald-600' : 'text-destructive'}`}>
+            <p className={`text-sm ${message.ok ? 'text-success' : 'text-destructive'}`}>
               {message.text}
             </p>
           )}

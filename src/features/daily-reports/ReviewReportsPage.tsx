@@ -4,6 +4,7 @@ import { DataCard } from '@/components/common/DataCard'
 import { EmptyState } from '@/components/common/EmptyState'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Dialog } from '@/components/ui/dialog'
+import { inlineInputClass } from '@/components/ui/field'
 import { usePermissions } from '@/data/authStore'
 import {
   MAX_BONUS_POINT,
@@ -18,7 +19,7 @@ import { cn } from '@/lib/cn'
 import { formatDate } from '@/lib/format'
 import {
   BonusBadge,
-  INPUT_CLASS,
+  TEXTAREA_CLASS,
   PRIMARY_BUTTON,
   RangeTabs,
   ReportStatusBadge,
@@ -139,7 +140,7 @@ export function ReviewReportsPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Cari karyawan / project / tahapan"
-          className="min-w-0 flex-1 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring sm:max-w-xs"
+          className={cn(inlineInputClass, 'min-w-0 flex-1 sm:max-w-xs')}
         />
         {isAdmin && (
           <label className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -350,7 +351,7 @@ function DecisionDialog({
                 value={bonus}
                 onChange={(e) => setBonus(Math.min(MAX_BONUS_POINT, Math.max(0, Number(e.target.value) || 0)))}
                 aria-label="Bonus point (angka)"
-                className="w-16 rounded-md border border-border bg-surface px-2 py-1 text-right text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                className={cn(inlineInputClass, 'h-9 w-16 px-2 text-right')}
               />
             </div>
             <input
@@ -381,7 +382,7 @@ function DecisionDialog({
               value={catatan}
               onChange={(e) => setCatatan(e.target.value)}
               placeholder={confirming ? 'mis. Area sempit, bracket ukuran besar' : 'mis. Target tidak sesuai dengan yang dikerjakan'}
-              className={INPUT_CLASS}
+              className={TEXTAREA_CLASS}
             />
           </div>
         )}

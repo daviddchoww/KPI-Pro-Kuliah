@@ -20,6 +20,7 @@ import { formatDate } from '@/lib/format'
 import {
   BonusBadge,
   INPUT_CLASS,
+  TEXTAREA_CLASS,
   PRIMARY_BUTTON,
   RangeTabs,
   ReportStatusBadge,
@@ -252,7 +253,7 @@ export function MyDailyReportsPage() {
                   value={form.pekerjaan}
                   onChange={(e) => setForm((f) => ({ ...f, pekerjaan: e.target.value }))}
                   placeholder="mis. Fitting bracket di blok 3 sisi kiri"
-                  className={INPUT_CLASS}
+                  className={TEXTAREA_CLASS}
                 />
               </div>
 

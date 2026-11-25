@@ -255,11 +255,11 @@ export function KpiFormPage() {
           </div>
         </div>
 
-        <div className="rounded-xl border border-border bg-surface p-5">
+        <div className="sticky top-20 z-20 rounded-2xl border border-border bg-surface/90 p-5 shadow-raised backdrop-blur-md" aria-live="polite">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-muted-foreground">Total Skor</p>
-              <p className="text-4xl font-bold text-foreground">{formatScore(liveTotal)}</p>
+              <p className="text-sm font-medium text-muted-foreground">Total Skor (live)</p>
+              <p className="tabular text-4xl font-extrabold tracking-tight text-foreground">{formatScore(liveTotal)}</p>
             </div>
             <RatingBadge rating={liveRating} />
           </div>

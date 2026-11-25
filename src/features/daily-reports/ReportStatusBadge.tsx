@@ -2,6 +2,8 @@ import { CheckCircle2, Clock, XCircle } from 'lucide-react'
 import { addDays } from '@/data/repositories/dailyReports'
 import { cn } from '@/lib/cn'
 import type { DailyReportStatus } from '@/data/types'
+import { buttonVariants } from '@/components/ui/button-variants'
+import { inputClass, textareaClass } from '@/components/ui/field'
 
 const STYLES: Record<DailyReportStatus, { className: string; icon: typeof Clock; label: string }> = {
   Menunggu: { className: 'bg-warning/10 text-warning', icon: Clock, label: 'Menunggu konfirmasi' },
@@ -40,14 +42,13 @@ export function BonusBadge({ value, className }: { value: number; className?: st
   )
 }
 
-export const INPUT_CLASS =
-  'mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:bg-muted disabled:text-muted-foreground'
+export const INPUT_CLASS = inputClass
 
-export const PRIMARY_BUTTON =
-  'inline-flex items-center justify-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60'
+export const TEXTAREA_CLASS = textareaClass
 
-export const SECONDARY_BUTTON =
-  'inline-flex items-center justify-center gap-1.5 rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted disabled:opacity-60'
+export const PRIMARY_BUTTON = buttonVariants()
+
+export const SECONDARY_BUTTON = buttonVariants({ variant: 'outline' })
 
 export type RangeKey = 'today' | '7' | '30'
 

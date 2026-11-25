@@ -9,6 +9,8 @@ import { useProjects } from '@/data/repositories/projects'
 import type { ProjectStatus } from '@/data/types'
 import { ProjectCard } from '@/features/projects/ProjectCard'
 import { ProjectFormDialog } from '@/features/projects/ProjectFormDialog'
+import { inlineInputClass } from '@/components/ui/field'
+import { cn } from '@/lib/cn'
 
 type StatusFilter = 'All' | ProjectStatus
 
@@ -51,7 +53,7 @@ export function ProjectListPage() {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-          className="rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+          className={cn(inlineInputClass, 'w-auto min-w-36')}
         >
           <option value="All">All</option>
           {PROJECT_STATUSES.map((s) => (

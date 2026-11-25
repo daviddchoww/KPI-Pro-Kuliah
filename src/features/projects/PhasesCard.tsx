@@ -180,7 +180,7 @@ export function PhasesCard({ project }: PhasesCardProps) {
                     if (e.target.value === 'Done') setValue('progress', 100)
                   },
                 })}
-                className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                className={inputClass}
               >
                 {PHASE_STATUSES.map((s) => (
                   <option key={s} value={s}>

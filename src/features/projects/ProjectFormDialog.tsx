@@ -302,7 +302,7 @@ export function ProjectFormDialog({ open, onOpenChange, project }: ProjectFormDi
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
+            className={buttonVariants({ variant: 'outline' })}
           >
             Batal
           </button>

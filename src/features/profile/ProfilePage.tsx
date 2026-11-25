@@ -19,6 +19,7 @@ import {
 } from '@/lib/profile'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { cn } from '@/lib/cn'
+import { inputClass } from '@/components/ui/field'
 
 const ROLE_LABEL: Record<Employee['role'], string> = {
   admin: 'Admin',
@@ -27,8 +28,7 @@ const ROLE_LABEL: Record<Employee['role'], string> = {
   employee: 'Karyawan',
 }
 
-const INPUT_CLASS =
-  'mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring'
+const INPUT_CLASS = inputClass
 
 function PhotoCard({ employee }: { employee: Employee }) {
   const photoUrl = useAvatarUrl(employee.fotoPath)
@@ -56,9 +56,13 @@ function PhotoCard({ employee }: { employee: Employee }) {
   }
 
   return (
-    <DataCard>
-      <div className="flex flex-col items-center gap-3 text-center">
-        <Avatar name={employee.nama} src={photoUrl} size="xl" />
+    <DataCard className="overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="-mx-5 -mt-5 h-24 bg-sidebar bg-[radial-gradient(400px_160px_at_80%_0%,rgb(45_212_191_/_0.35),transparent_70%)] sm:-mx-6 sm:-mt-6"
+      />
+      <div className="-mt-12 flex flex-col items-center gap-3 text-center">
+        <Avatar name={employee.nama} src={photoUrl} size="xl" className="ring-4 ring-card shadow-raised" />
         <div>
           <p className="text-lg font-semibold text-foreground">{employee.nama}</p>
           <RoleBadge role={employee.role} className="mt-1" />
@@ -157,7 +161,7 @@ function PhoneForm({ employee }: { employee: Employee }) {
         </button>
       </div>
       {message && (
-        <p className={`mt-1 text-xs ${message.ok ? 'text-emerald-600' : 'text-destructive'}`}>
+        <p className={`mt-1 text-xs ${message.ok ? 'text-success' : 'text-destructive'}`}>
           {message.text}
         </p>
       )}

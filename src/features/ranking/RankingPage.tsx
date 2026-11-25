@@ -1,10 +1,12 @@
-import { AlertTriangle, TrendingUp, Trophy, Users } from 'lucide-react'
+import { AlertTriangle, Crown, TrendingUp, Trophy, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Avatar } from '@/components/common/Avatar'
 import { EmptyState } from '@/components/common/EmptyState'
 import { RatingBadge } from '@/components/common/RatingBadge'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { cardClass } from '@/components/ui/card'
+import { inlineInputClass } from '@/components/ui/field'
 import { useAssessments } from '@/data/repositories/assessments'
 import { useEmployees } from '@/data/repositories/employees'
 import type { Rating } from '@/data/types'
@@ -33,9 +35,9 @@ const GROUPS: { rating: Rating; heading: string }[] = [
 ]
 
 const SUMMARY_STYLES: Record<Rating, string> = {
-  'Top Performer': 'bg-rating-top/10 text-rating-top',
-  Average: 'bg-rating-average/10 text-rating-average',
-  'Need Improvement': 'bg-rating-need/10 text-rating-need',
+  'Top Performer': 'bg-rating-top/12 text-rating-top ring-rating-top/20',
+  Average: 'bg-rating-average/12 text-rating-average ring-rating-average/20',
+  'Need Improvement': 'bg-rating-need/12 text-rating-need ring-rating-need/20',
 }
 
 const SUMMARY_ICONS: Record<Rating, typeof Trophy> = {
@@ -44,7 +46,8 @@ const SUMMARY_ICONS: Record<Rating, typeof Trophy> = {
   'Need Improvement': AlertTriangle,
 }
 
-const MEDAL_STYLES = ['bg-amber-400 text-white', 'bg-slate-300 text-slate-700', 'bg-amber-700 text-white']
+// Teks medali memakai navy sidebar supaya kontras di atas emas/perak/perunggu.
+const MEDAL_STYLES = ['bg-medal-gold text-sidebar', 'bg-medal-silver text-sidebar', 'bg-medal-bronze text-sidebar']
 
 function RankBadge({ rank }: { rank: number }) {
   return (
@@ -103,9 +106,10 @@ export function RankingPage() {
           <select
             value={periode}
             onChange={(e) => setPeriode(e.target.value)}
-            className="rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            aria-label="Filter periode"
+            className={cn(inlineInputClass, 'w-auto min-w-36')}
           >
-            <option value="All">All</option>
+            <option value="All">Semua periode</option>
             {periodeOptions.map((p) => (
               <option key={p} value={p}>
                 {p}
@@ -119,12 +123,14 @@ export function RankingPage() {
         {groups.map((group) => {
           const Icon = SUMMARY_ICONS[group.rating]
           return (
-            <div key={group.rating} className={cn('rounded-xl border border-border p-5', SUMMARY_STYLES[group.rating])}>
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-medium">{group.rating}</p>
-                <Icon className="size-5" />
+            <div key={group.rating} className={cn(cardClass, 'flex items-center gap-4 p-5')}>
+              <span className={cn('flex size-12 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset', SUMMARY_STYLES[group.rating])}>
+                <Icon className="size-6" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-[13px] font-medium text-muted-foreground">{group.rating}</p>
+                <p className="tabular text-3xl font-extrabold tracking-tight text-foreground">{group.rows.length}</p>
               </div>
-              <p className="mt-2 text-3xl font-bold">{group.rows.length}</p>
             </div>
           )
         })}
@@ -137,18 +143,19 @@ export function RankingPage() {
           title="Belum ada penilaian untuk ditampilkan."
         />
       ) : (
-        <div className="mt-6 flex flex-col gap-6">
+        <div className="mt-6 flex flex-col gap-8">
+          <Podium rows={[...rows].sort((a, b) => b.totalScore - a.totalScore).slice(0, 3)} />
           {groups.map(
             (group) =>
               group.rows.length > 0 && (
                 <div key={group.rating}>
-                  <h3 className="mb-3 text-sm font-semibold text-foreground">{group.heading}</h3>
+                  <h2 className="mb-3 text-sm font-bold uppercase tracking-[0.06em] text-muted-foreground">{group.heading}</h2>
                   <div className="flex flex-col gap-3">
                     {group.rows.map((row, index) => (
                       <Link
                         key={row.assessmentId}
                         to={`/kpi/${row.assessmentId}`}
-                        className="flex items-center gap-4 rounded-xl border border-border bg-surface p-4 transition hover:border-primary/40 hover:shadow-sm"
+                        className={cn(cardClass, 'flex items-center gap-3 p-4 transition-[box-shadow,border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-raised sm:gap-4')}
                       >
                         <RankBadge rank={index + 1} />
                         <Avatar name={row.employeeName} />
@@ -158,10 +165,10 @@ export function RankingPage() {
                             {row.employeePosisi} · {row.periode}
                           </p>
                         </div>
-                        <span className="shrink-0 text-2xl font-bold text-foreground">
+                        <span className="tabular shrink-0 text-2xl font-extrabold tracking-tight text-foreground">
                           {formatScore(row.totalScore)}
                         </span>
-                        <RatingBadge rating={row.rating} />
+                        <RatingBadge rating={row.rating} className="hidden sm:inline-flex" />
                       </Link>
                     ))}
                   </div>
@@ -171,5 +178,58 @@ export function RankingPage() {
         </div>
       )}
     </>
+  )
+}
+
+const PODIUM_ORDER = [1, 0, 2] // perak – emas – perunggu
+const PODIUM_HEIGHT = ['h-28', 'h-20', 'h-14']
+
+/** Tiga skor tertinggi (lintas kategori) sebagai podium. */
+function Podium({ rows }: { rows: RankingRow[] }) {
+  if (rows.length === 0) return null
+  return (
+    <section aria-label="Tiga skor tertinggi" className={cn(cardClass, 'relative overflow-hidden px-4 pb-0 pt-6 sm:px-8')}>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(600px_220px_at_50%_0%,color-mix(in_oklab,var(--medal-gold)_14%,transparent),transparent_70%)]"
+      />
+      <h2 className="relative text-center text-sm font-bold uppercase tracking-[0.08em] text-muted-foreground">
+        Podium Skor Tertinggi
+      </h2>
+      <ol className="relative mx-auto mt-6 grid max-w-2xl grid-cols-3 items-end gap-3 sm:gap-6">
+        {PODIUM_ORDER.map((rankIndex) => {
+          const row = rows[rankIndex]
+          if (!row) return <li key={rankIndex} aria-hidden="true" />
+          const first = rankIndex === 0
+          return (
+            <li key={row.assessmentId} className="flex flex-col items-center text-center">
+              <Link to={`/kpi/${row.assessmentId}`} className="group flex flex-col items-center rounded-xl p-1">
+                {first && <Crown className="mb-1 size-6 text-medal-gold" aria-hidden="true" />}
+                <div className="relative">
+                  <Avatar
+                    name={row.employeeName}
+                    size={first ? 'lg' : 'md'}
+                    className={cn('ring-4 transition-transform group-hover:scale-105', first ? 'ring-medal-gold/60' : rankIndex === 1 ? 'ring-medal-silver/60' : 'ring-medal-bronze/60')}
+                  />
+                </div>
+                <p className="mt-2 line-clamp-1 max-w-[9rem] text-sm font-bold text-foreground">{row.employeeName}</p>
+                <p className="line-clamp-1 max-w-[9rem] text-xs text-muted-foreground">{row.periode}</p>
+                <p className="tabular mt-1 text-xl font-extrabold tracking-tight text-foreground">{formatScore(row.totalScore)}</p>
+              </Link>
+              <div
+                className={cn(
+                  'mt-3 flex w-full items-start justify-center rounded-t-xl pt-2 text-2xl font-extrabold',
+                  PODIUM_HEIGHT[rankIndex],
+                  MEDAL_STYLES[rankIndex],
+                )}
+              >
+                <span className="sr-only">Peringkat </span>
+                {rankIndex + 1}
+              </div>
+            </li>
+          )
+        })}
+      </ol>
+    </section>
   )
 }

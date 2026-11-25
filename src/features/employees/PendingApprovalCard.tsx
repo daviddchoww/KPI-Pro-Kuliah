@@ -12,6 +12,9 @@ import {
 } from '@/data/repositories/signupRequests'
 import type { Employee, SignupRequest } from '@/data/types'
 import { formatDate } from '@/lib/format'
+import { inlineInputClass } from '@/components/ui/field'
+import { buttonVariants } from '@/components/ui/button-variants'
+import { cn } from '@/lib/cn'
 
 // Nilai select: 'new' = karyawan baru, selain itu id karyawan yang ditautkan.
 type Choice = 'new' | string
@@ -93,7 +96,7 @@ export function PendingApprovalCard() {
     : null
 
   return (
-    <DataCard title={`Menunggu Persetujuan (${requests.length})`} className="mb-6 border-amber-500/40">
+    <DataCard title={`Menunggu Persetujuan (${requests.length})`} className="mb-6 border-warning/40">
       <p className="mb-4 flex items-start gap-2 text-sm text-muted-foreground">
         <UserPlus className="mt-0.5 size-4 shrink-0" />
         Akun ini mendaftar sendiri dan belum bisa melihat data. Email yang cocok dengan data
@@ -105,7 +108,7 @@ export function PendingApprovalCard() {
           className={
             feedback.tone === 'error'
               ? 'mb-4 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive'
-              : 'mb-4 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-700'
+              : 'mb-4 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-warning-foreground'
           }
         >
           {feedback.text}
@@ -130,7 +133,7 @@ export function PendingApprovalCard() {
               </div>
 
               {matched && (
-                <p className="flex items-start gap-1.5 text-xs text-amber-700">
+                <p className="flex items-start gap-1.5 text-xs text-warning-foreground">
                   <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
                   Mengklaim email karyawan <span className="font-medium">{matched.nama}</span>
                   {matched.authUserId ? ' (karyawan itu sudah punya akun lain).' : '.'}
@@ -142,7 +145,7 @@ export function PendingApprovalCard() {
                   aria-label={`Tindakan untuk ${request.nama}`}
                   value={choice}
                   onChange={(e) => setChoices((c) => ({ ...c, [request.id]: e.target.value }))}
-                  className="min-w-0 flex-1 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                  className={cn(inlineInputClass, 'min-w-0 flex-1')}
                 >
                   <option value="new" disabled={emailTaken(request)}>
                     Setujui sebagai karyawan baru{emailTaken(request) ? ' (email sudah dipakai)' : ''}
@@ -159,7 +162,7 @@ export function PendingApprovalCard() {
                     type="button"
                     disabled={busy || (choice === 'new' && emailTaken(request))}
                     onClick={() => setPending({ request, kind: 'approve', choice })}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+                    className={buttonVariants({ size: 'sm' })}
                   >
                     <Check className="size-4" />
                     {choice === 'new' ? 'Setujui' : 'Tautkan'}
@@ -168,7 +171,7 @@ export function PendingApprovalCard() {
                     type="button"
                     disabled={busy}
                     onClick={() => setPending({ request, kind: 'reject', choice })}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-sm font-medium text-destructive hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-50"
+                    className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'text-destructive hover:bg-destructive/10')}
                   >
                     <X className="size-4" />
                     Tolak

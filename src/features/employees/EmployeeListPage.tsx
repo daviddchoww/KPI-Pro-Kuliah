@@ -46,7 +46,7 @@ export function EmployeeListPage() {
       />
 
       {warning && (
-        <p className="mb-4 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-700">
+        <p className="mb-4 rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning-foreground">
           {warning}
         </p>
       )}
