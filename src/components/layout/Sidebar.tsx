@@ -1,5 +1,5 @@
 import { ChevronsLeft, ChevronsRight, LogOut } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { Avatar } from '@/components/common/Avatar'
 import { BrandLogo } from '@/components/common/BrandLogo'
@@ -14,12 +14,15 @@ import { signOut } from '@/lib/supabaseAuth'
 const SIDEBAR_COLLAPSED_KEY = 'kpi-promax:sidebar-collapsed'
 const GROUPS: NavGroup[] = ['Utama', 'Kelola', 'Akun']
 
+/** Preferensi tersimpan; tanpa preferensi, layar tablet (< 1024px) mulai ciut. */
 function readCollapsed(): boolean {
   try {
-    return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true'
+    const stored = localStorage.getItem(SIDEBAR_COLLAPSED_KEY)
+    if (stored !== null) return stored === 'true'
   } catch {
-    return false
+    // Storage diblokir: pakai default berdasarkan lebar layar.
   }
+  return typeof window !== 'undefined' && window.innerWidth < 1024
 }
 
 interface SidebarProps {
@@ -36,13 +39,16 @@ export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
   const items = visibleNav(perms)
   const [collapsed, setCollapsed] = useState(readCollapsed)
 
-  useEffect(() => {
+  // Disimpan hanya saat user menekan tombol, supaya default per lebar layar tetap berlaku.
+  function toggleCollapsed() {
+    const next = !collapsed
+    setCollapsed(next)
     try {
-      localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(collapsed))
+      localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(next))
     } catch {
       // Storage diblokir: preferensi berlaku untuk sesi ini saja.
     }
-  }, [collapsed])
+  }
 
   async function handleLogout() {
     onNavigate()
@@ -64,16 +70,6 @@ export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
         collapsed ? 'md:w-[4.5rem]' : 'md:w-64',
       )}
     >
-      {/* Aksen gelombang halus di latar sidebar */}
-      <svg
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-40 w-full text-sidebar-active opacity-[0.05]"
-        viewBox="0 0 400 160"
-        preserveAspectRatio="none"
-      >
-        <path d="M0 60 Q 50 30 100 60 T 200 60 T 300 60 T 400 60 V160 H0Z" fill="currentColor" />
-        <path d="M0 100 Q 50 75 100 100 T 200 100 T 300 100 T 400 100 V160 H0Z" fill="currentColor" />
-      </svg>
 
       <div className={cn('relative flex h-16 shrink-0 items-center gap-3 px-4', collapsed && 'md:justify-center md:px-0')}>
         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] ring-1 ring-white/10">
@@ -166,7 +162,7 @@ export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
           </button>
           <button
             type="button"
-            onClick={() => setCollapsed((prev) => !prev)}
+            onClick={toggleCollapsed}
             aria-label={collapsed ? 'Perluas sidebar' : 'Ciutkan sidebar'}
             title={collapsed ? 'Perluas sidebar' : 'Ciutkan sidebar'}
             className="hidden size-10 shrink-0 items-center justify-center rounded-lg text-sidebar-muted transition-colors hover:bg-sidebar-hover hover:text-sidebar-foreground md:inline-flex"
