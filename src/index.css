@@ -231,9 +231,11 @@
     from { opacity: 0; }
     to { opacity: 1; }
   }
+  /* Hanya scale + geser kecil: pemusatan dialog memakai properti `translate`
+     Tailwind v4 (-translate-x/y-1/2), jadi jangan ikut men-translate -50% di sini. */
   @keyframes pop-in {
-    from { opacity: 0; transform: translate(-50%, -48%) scale(0.97); }
-    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    from { opacity: 0; transform: translateY(6px) scale(0.97); }
+    to { opacity: 1; transform: none; }
   }
   @keyframes slide-in-left {
     from { transform: translateX(-100%); }

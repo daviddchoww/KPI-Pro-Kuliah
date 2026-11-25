@@ -16,9 +16,9 @@ begin;
 insert into public.employees (id, nama, email, posisi, departemen, role, tanggal_bergabung, auth_user_id) values
   ('11111111-1111-4111-8111-111111111111', 'Budi Santoso', 'budi@company.com', 'Frontend Developer', 'Engineering', 'employee', '2023-03-01', null),
   ('22222222-2222-4222-8222-222222222222', 'Siti Rahayu', 'siti@company.com', 'Backend Developer', 'Engineering', 'employee', '2023-06-15', null),
-  ('33333333-3333-4333-8333-333333333333', 'Andi Wijaya', 'andi@company.com', 'QA Engineer', 'Quality', 'employee', '2023-09-10', null),
+  ('33333333-3333-4333-8333-333333333333', 'Andi Wijaya', 'andi@company.com', 'QA Engineer', 'Quality', 'supervisor', '2023-09-10', null),
   ('44444444-4444-4444-8444-444444444444', 'Dewi Kusuma', 'dewi@company.com', 'Project Manager', 'Management', 'manager', '2023-01-10', null),
-  ('55555555-5555-4555-8555-555555555555', 'Rizky Pratama', 'rizky@company.com', 'UI/UX Designer', 'Design', 'employee', '2024-02-20', null)
+  ('55555555-5555-4555-8555-555555555555', 'Rizky Pratama', 'rizky@company.com', 'UI/UX Designer', 'Design', 'admin', '2024-02-20', null)
 on conflict do nothing;
 
 -- kpi_criteria (8)

@@ -47,13 +47,16 @@ QA visual; blok ini otomatis dibuang dari build production.
 
 1. Buat project baru di Supabase. Salin `.env.example` → `.env.local`, isi
    `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY` (Project Settings → API).
-2. **SQL Editor** → jalankan `supabase/migrations/0001` s.d. `0017` berurutan.
+2. **SQL Editor** → jalankan `supabase/migrations/0001` s.d. `0018` berurutan
+   (`0018` wajib di project Supabase baru: memberi hak tabel yang dulu otomatis).
 3. (Opsional) jalankan `supabase/demo_data.sql` — data demo yang sama dengan `seed.ts`.
 4. Buka aplikasi → **Daftar** dengan email Anda → ganti email di
    `supabase/bootstrap_admin.sql` → jalankan di SQL Editor → login sebagai Admin.
 5. Edge Function `supabase/functions/delete-auth-user` (dipakai saat Admin menghapus
    akun): deploy lewat Dashboard → Edge Functions, atau `supabase functions deploy delete-auth-user`.
-6. Authentication → URL Configuration: Site URL & Redirect URL = domain Vercel KPI Promax.
+6. (Opsional) `supabase/qc_roles.sql` — uji hak akses 4 role (Admin, HR/PM, Supervisor,
+   Karyawan); hasilnya muncul sebagai pesan error berisi laporan dan semua perubahan dibatalkan.
+7. Authentication → URL Configuration: Site URL & Redirect URL = domain Vercel KPI Promax.
    Authentication → Sign In / Providers: atur "Confirm email" sesuai kebutuhan.
 
 ## Deploy (Vercel)

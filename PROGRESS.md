@@ -30,6 +30,14 @@
 - **Supabase Promax:** project `logggtfmidkqnidvfqxv` (org DavidChow897, nama tampilan "KPI Pro" — BUKAN project V0.1
   `ifqprxfyfdadkohrslak`). Kunci yang dipakai app = publishable key (`sb_publishable_...`). Migrasi 0001–0017 + `demo_data.sql`
   dijalankan via SQL Editor (cek: 5 karyawan, 8 kriteria, 3 project, 1 penilaian). Site URL = domain Vercel di atas.
+- **QC per role (2026-11-25):** `supabase/qc_roles.sql` dijalankan di project Promax → **37 lulus, 0 gagal**
+  (Admin/HR-PM/Supervisor/Karyawan: baca data, ubah role, persetujuan akun, penilaian KPI, laporan harian &
+  konfirmasi; semua di-ROLLBACK). Run pertama menemukan bug: project Supabase baru TIDAK memberi hak tabel
+  otomatis → app tidak bisa baca/tulis. Diperbaiki `0018_explicit_table_grants.sql` (sudah dijalankan; juga
+  mencabut TRUNCATE dari anon/authenticated).
+- **Role demo permanen:** Rizky = Admin, Dewi = HR/PM, Andi = Supervisor, Budi & Siti = Karyawan (DB + demo_data.sql).
+- **UI per role** dicek di harness lokal offline: menu & redirect sesuai role; dropdown Role khusus Admin.
+  Bug ditemukan & diperbaiki: animasi `pop-in` menggeser dialog ke kiri-atas (translate ganda dengan Tailwind v4).
 - **Belum:** Admin pertama (user daftar dulu → `supabase/bootstrap_admin.sql`), deploy Edge Function `delete-auth-user`,
   Redirect URLs, keputusan "Confirm email".
 - **Belum dicek di backend sungguhan:** alur Laporan Harian/Konfirmasi dengan data asli
