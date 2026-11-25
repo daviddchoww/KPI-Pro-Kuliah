@@ -1,11 +1,25 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0B1B33" />
+    <meta name="description" content="KPI Promax — manajemen project & penilaian performa karyawan Vista Maritim Indonesia." />
     <link rel="icon" type="image/png" href="/logo-vista.png" />
     <link rel="apple-touch-icon" href="/logo-vista.png" />
-    <title>KPI Vista Maritim Indonesia</title>
+    <title>KPI Promax</title>
+    <script>
+      // Terapkan tema sebelum React dirender supaya tidak ada kedipan terang→gelap.
+      // Harus sinkron dengan src/lib/theme.ts (THEME_KEY & aturan 'system').
+      (function () {
+        try {
+          var t = localStorage.getItem('kpi-promax:theme')
+          var dark = t === 'dark' || (t !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          if (dark) document.documentElement.classList.add('dark')
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+        } catch (e) {}
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>
