@@ -38,7 +38,14 @@
 - **Role demo permanen:** Rizky = Admin, Dewi = HR/PM, Andi = Supervisor, Budi & Siti = Karyawan (DB + demo_data.sql).
 - **UI per role** dicek di harness lokal offline: menu & redirect sesuai role; dropdown Role khusus Admin.
   Bug ditemukan & diperbaiki: animasi `pop-in` menggeser dialog ke kiri-atas (translate ganda dengan Tailwind v4).
-- **Belum:** Admin pertama (user daftar dulu → `supabase/bootstrap_admin.sql`), deploy Edge Function `delete-auth-user`,
+- **Nilai berjenjang (0019, LIVE):** PJ wajib memberi nilai 0–100 saat konfirmasi laporan harian (bonus point tetap
+  terpisah). Nilai tahapan = rata-rata laporan terkonfirmasi (trigger DB, dikunci dari app); nilai project = rata-rata
+  BIASA tahapan bernilai (tahapan kosong tidak dihitung, `computeProjectScore`); completion otomatis dari progress
+  tahapan. Input Quality/Team/Issue/Completion di form project dihapus (kolom DB dibiarkan). KPI karyawan tetap terpisah.
+  QC 43/43 lulus. Store menyegarkan nilai tahapan via `useRefreshPhaseScores` (detail/daftar project, dashboard).
+- **Admin pertama:** David Chow (davidchow336@uvers.ac.id) dijadikan admin via bootstrap_admin.sql.
+- **Branding:** teks Vista Maritim dihapus; tagline "Performance Command Center", logo "P." baru.
+- **Sudah:** Admin pertama dibuat. **Belum:** deploy Edge Function `delete-auth-user`,
   Redirect URLs, keputusan "Confirm email".
 - **Belum dicek di backend sungguhan:** alur Laporan Harian/Konfirmasi dengan data asli
   (di QA offline RPC-nya gagal, wajar), unggah foto profil, dan Edge Function.

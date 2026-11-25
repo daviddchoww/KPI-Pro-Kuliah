@@ -47,7 +47,7 @@ QA visual; blok ini otomatis dibuang dari build production.
 
 1. Buat project baru di Supabase. Salin `.env.example` → `.env.local`, isi
    `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY` (Project Settings → API).
-2. **SQL Editor** → jalankan `supabase/migrations/0001` s.d. `0018` berurutan
+2. **SQL Editor** → jalankan `supabase/migrations/0001` s.d. `0019` berurutan
    (`0018` wajib di project Supabase baru: memberi hak tabel yang dulu otomatis).
 3. (Opsional) jalankan `supabase/demo_data.sql` — data demo yang sama dengan `seed.ts`.
 4. Buka aplikasi → **Daftar** dengan email Anda → ganti email di
@@ -69,6 +69,13 @@ npx vercel@latest deploy --prod
 ```
 
 `vercel.json` sudah berisi rewrite SPA.
+
+## Nilai project otomatis
+
+Laporan harian dinilai PJ (0–100) saat dikonfirmasi → nilai tahapan = rata-rata laporan
+terkonfirmasi (trigger `0019`) → nilai project = rata-rata biasa tahapan yang sudah bernilai
+(`src/lib/scoring.ts`). Completion Rate = progress tahapan tertimbang bobot. Tidak ada input
+nilai manual di project. KPI karyawan terpisah.
 
 ## Arsitektur data
 
