@@ -67,7 +67,7 @@ export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
       {/* Aksen gelombang halus di latar sidebar */}
       <svg
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-40 w-full text-sidebar-active opacity-[0.07]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-40 w-full text-sidebar-active opacity-[0.05]"
         viewBox="0 0 400 160"
         preserveAspectRatio="none"
       >

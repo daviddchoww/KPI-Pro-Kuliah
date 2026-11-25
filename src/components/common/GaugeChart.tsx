@@ -1,5 +1,6 @@
 import { PolarAngleAxis, RadialBar, RadialBarChart } from 'recharts';
 import { formatScore } from '@/lib/format';
+import { useReducedMotion } from '@/lib/useReducedMotion';
 
 interface GaugeChartProps {
   value: number;
@@ -8,6 +9,7 @@ interface GaugeChartProps {
 }
 
 export function GaugeChart({ value, label, size = 188 }: GaugeChartProps) {
+  const reduceMotion = useReducedMotion();
   const clamped = Math.min(100, Math.max(0, value));
   const data = [{ value: clamped }];
 
@@ -44,7 +46,7 @@ export function GaugeChart({ value, label, size = 188 }: GaugeChartProps) {
           dataKey="value"
           cornerRadius={999}
           fill="url(#gauge-gradient)"
-          isAnimationActive
+          isAnimationActive={!reduceMotion}
           animationDuration={900}
         />
       </RadialBarChart>
