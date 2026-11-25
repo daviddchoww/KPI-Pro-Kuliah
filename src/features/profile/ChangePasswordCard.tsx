@@ -4,6 +4,8 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { DataCard } from '@/components/common/DataCard'
 import { changeMyPassword } from '@/lib/profile'
+import { inputClass } from '@/components/ui/field'
+import { buttonVariants } from '@/components/ui/button-variants'
 
 const passwordSchema = z
   .object({
@@ -69,7 +71,7 @@ export function ChangePasswordCard({ email, className }: ChangePasswordCardProps
               type="password"
               autoComplete={field.autoComplete}
               {...register(field.name)}
-              className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              className={inputClass}
             />
             {errors[field.name] && (
               <p className="mt-1 text-xs text-destructive">{errors[field.name]?.message}</p>
@@ -80,7 +82,7 @@ export function ChangePasswordCard({ email, className }: ChangePasswordCardProps
           <button
             type="submit"
             disabled={submitting || !email}
-            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
+            className={buttonVariants()}
           >
             {submitting ? 'Memproses…' : 'Ganti Password'}
           </button>

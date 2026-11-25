@@ -10,6 +10,7 @@ import { usePermissions } from '@/data/authStore'
 import { useAssessments } from '@/data/repositories/assessments'
 import { useEmployees } from '@/data/repositories/employees'
 import { formatScore } from '@/lib/format'
+import { buttonVariants } from '@/components/ui/button-variants'
 
 export function KpiListPage() {
   const assessments = useAssessments()
@@ -44,7 +45,7 @@ export function KpiListPage() {
           isEditor && (
             <Link
               to="/kpi/new"
-              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+              className={buttonVariants()}
             >
               <Plus className="size-4" />
               Buat Penilaian

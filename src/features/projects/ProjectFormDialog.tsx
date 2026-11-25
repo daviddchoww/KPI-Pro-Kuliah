@@ -10,6 +10,8 @@ import { assignEmployee } from '@/data/repositories/assignments';
 import { useEmployees } from '@/data/repositories/employees';
 import { createProject, updateProject } from '@/data/repositories/projects';
 import type { Project } from '@/data/types';
+import { inputClass, textareaClass } from '@/components/ui/field';
+import { buttonVariants } from '@/components/ui/button-variants';
 
 const projectSchema = z.object({
   nama: z.string().trim().min(1, 'Nama wajib diisi'),
@@ -162,7 +164,7 @@ export function ProjectFormDialog({ open, onOpenChange, project }: ProjectFormDi
           <input
             id="project-nama"
             {...register('nama')}
-            className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            className={inputClass}
           />
           {errors.nama && <p className="mt-1 text-xs text-destructive">{errors.nama.message}</p>}
         </div>
@@ -175,7 +177,7 @@ export function ProjectFormDialog({ open, onOpenChange, project }: ProjectFormDi
             id="project-deskripsi"
             {...register('deskripsi')}
             rows={2}
-            className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            className={textareaClass}
           />
         </div>
 
@@ -187,7 +189,7 @@ export function ProjectFormDialog({ open, onOpenChange, project }: ProjectFormDi
             <select
               id="project-status"
               {...register('status')}
-              className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              className={inputClass}
             >
               {PROJECT_STATUSES.map((s) => (
                 <option key={s} value={s}>
@@ -203,7 +205,7 @@ export function ProjectFormDialog({ open, onOpenChange, project }: ProjectFormDi
             <select
               id="project-manager"
               {...register('managerId')}
-              className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              className={inputClass}
             >
               <option value="">Pilih HR/PM</option>
               {managers.map((m) => (
@@ -224,7 +226,7 @@ export function ProjectFormDialog({ open, onOpenChange, project }: ProjectFormDi
               id="project-mulai"
               type="date"
               {...register('tanggalMulai')}
-              className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              className={inputClass}
             />
           </div>
           <div>
@@ -235,7 +237,7 @@ export function ProjectFormDialog({ open, onOpenChange, project }: ProjectFormDi
               id="project-selesai"
               type="date"
               {...register('tanggalSelesai')}
-              className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              className={inputClass}
             />
             {errors.tanggalSelesai && (
               <p className="mt-1 text-xs text-destructive">{errors.tanggalSelesai.message}</p>
@@ -249,7 +251,7 @@ export function ProjectFormDialog({ open, onOpenChange, project }: ProjectFormDi
               id="project-deadline"
               type="date"
               {...register('deadline')}
-              className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              className={inputClass}
             />
             {errors.deadline && <p className="mt-1 text-xs text-destructive">{errors.deadline.message}</p>}
           </div>
@@ -306,7 +308,7 @@ export function ProjectFormDialog({ open, onOpenChange, project }: ProjectFormDi
           </button>
           <button
             type="submit"
-            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+            className={buttonVariants()}
           >
             Simpan
           </button>

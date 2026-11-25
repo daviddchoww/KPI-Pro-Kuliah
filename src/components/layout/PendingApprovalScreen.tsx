@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { BrandLogo } from '@/components/common/BrandLogo'
 import { APP_NAME } from '@/constants/brand'
 import { signOut } from '@/lib/supabaseAuth'
+import { buttonVariants } from '@/components/ui/button-variants'
+import { cn } from '@/lib/cn'
 
 interface PendingApprovalScreenProps {
   /** `pending`: menunggu disetujui. `unlisted`: tidak terdaftar / sudah ditolak. */
@@ -43,7 +45,7 @@ export function PendingApprovalScreen({ reason, email, onRecheck }: PendingAppro
             <button
               type="button"
               onClick={onRecheck}
-              className="flex-1 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+              className={cn(buttonVariants(), 'flex-1')}
             >
               Cek lagi
             </button>
@@ -51,7 +53,7 @@ export function PendingApprovalScreen({ reason, email, onRecheck }: PendingAppro
           <button
             type="button"
             onClick={handleLogout}
-            className="flex-1 rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
+            className={cn(buttonVariants({ variant: 'outline' }), 'flex-1')}
           >
             Keluar
           </button>

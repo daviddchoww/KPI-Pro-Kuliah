@@ -13,6 +13,8 @@ import { createPhase, deletePhase, updatePhase, usePhasesByProject } from '@/dat
 import type { PhaseStatus, Project, ProjectPhase } from '@/data/types'
 import { formatDate } from '@/lib/format'
 import { computePhaseProgress } from '@/lib/scoring'
+import { inputClass } from '@/components/ui/field'
+import { buttonVariants } from '@/components/ui/button-variants'
 
 const PHASE_STATUS_STYLES: Record<PhaseStatus, string> = {
   'Not Started': 'bg-muted text-muted-foreground',
@@ -130,7 +132,7 @@ export function PhasesCard({ project }: PhasesCardProps) {
           <button
             type="button"
             onClick={openAdd}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted"
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
           >
             <Plus className="size-4" />
             Tambah Tahapan
@@ -161,7 +163,7 @@ export function PhasesCard({ project }: PhasesCardProps) {
               id="phase-nama"
               {...register('nama')}
               placeholder="Front End"
-              className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              className={inputClass}
             />
             {errors.nama && <p className="mt-1 text-xs text-destructive">{errors.nama.message}</p>}
           </div>
@@ -194,7 +196,7 @@ export function PhasesCard({ project }: PhasesCardProps) {
               <select
                 id="phase-pic"
                 {...register('picId')}
-                className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                className={inputClass}
               >
                 <option value="">Pilih PIC</option>
                 {picOptions.map((e) => (
@@ -222,7 +224,7 @@ export function PhasesCard({ project }: PhasesCardProps) {
                 min={0}
                 max={100}
                 {...register('bobot', { valueAsNumber: true })}
-                className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                className={inputClass}
               />
               {errors.bobot && <p className="mt-1 text-xs text-destructive">{errors.bobot.message}</p>}
             </div>
@@ -238,7 +240,7 @@ export function PhasesCard({ project }: PhasesCardProps) {
                 {...register('progress', { valueAsNumber: true })}
                 // readOnly, bukan disabled: input disabled dikirim react-hook-form sebagai undefined.
                 readOnly={watchedStatus === 'Done'}
-                className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground read-only:bg-muted read-only:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                className={inputClass}
               />
               {watchedStatus === 'Done' && (
                 <p className="mt-1 text-xs text-muted-foreground">Status Done = 100%.</p>
@@ -264,7 +266,7 @@ export function PhasesCard({ project }: PhasesCardProps) {
                 id="phase-deadline"
                 type="date"
                 {...register('deadline')}
-                className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                className={inputClass}
               />
             </div>
           </div>
@@ -273,13 +275,13 @@ export function PhasesCard({ project }: PhasesCardProps) {
             <button
               type="button"
               onClick={closeForm}
-              className="rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
+              className={buttonVariants({ variant: 'outline' })}
             >
               Batal
             </button>
             <button
               type="submit"
-              className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+              className={buttonVariants()}
             >
               Simpan
             </button>

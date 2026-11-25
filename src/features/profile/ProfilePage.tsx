@@ -17,6 +17,8 @@ import {
   uploadMyPhoto,
   useAvatarUrl,
 } from '@/lib/profile'
+import { buttonVariants } from '@/components/ui/button-variants'
+import { cn } from '@/lib/cn'
 
 const ROLE_LABEL: Record<Employee['role'], string> = {
   admin: 'Admin',
@@ -149,7 +151,7 @@ function PhoneForm({ employee }: { employee: Employee }) {
         <button
           type="submit"
           disabled={saving || unchanged}
-          className="mt-1 shrink-0 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
+          className={cn(buttonVariants(), 'mt-1 shrink-0')}
         >
           {saving ? 'Menyimpan…' : 'Simpan'}
         </button>

@@ -1,5 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { cn } from '@/lib/cn';
+import { buttonVariants } from '@/components/ui/button-variants';
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -37,7 +38,7 @@ export function ConfirmDialog({
             <Dialog.Close asChild>
               <button
                 type="button"
-                className="rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
+                className={buttonVariants({ variant: 'outline' })}
               >
                 {cancelLabel}
               </button>

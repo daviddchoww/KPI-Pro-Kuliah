@@ -18,6 +18,9 @@ import { useProjects } from '@/data/repositories/projects'
 import type { CriteriaType, KpiCriteria } from '@/data/types'
 import { formatScore } from '@/lib/format'
 import { computeTotalScore, getRating } from '@/lib/scoring'
+import { inputClass, textareaClass } from '@/components/ui/field'
+import { buttonVariants } from '@/components/ui/button-variants'
+import { cn } from '@/lib/cn'
 
 const scoreSchema = z.object({
   criteriaId: z.string(),
@@ -160,7 +163,7 @@ export function KpiFormPage() {
           {...register(`scores.${index}.catatan`)}
           rows={2}
           placeholder="Catatan..."
-          className="mt-3 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+          className={cn(textareaClass, 'mt-3')}
         />
       </div>
     )
@@ -190,7 +193,7 @@ export function KpiFormPage() {
               <select
                 id="kpi-employee"
                 {...register('employeeId')}
-                className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                className={inputClass}
               >
                 <option value="">Pilih Karyawan</option>
                 {/* Admin & HR/PM tidak dinilai KPI (ditolak juga oleh trigger, migrations/0016). */}
@@ -225,7 +228,7 @@ export function KpiFormPage() {
                 id="kpi-periode"
                 {...register('periode')}
                 placeholder="Q1 2025, Mei 2025"
-                className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                className={inputClass}
               />
               {errors.periode && (
                 <p className="mt-1 text-xs text-destructive">{errors.periode.message}</p>
@@ -239,7 +242,7 @@ export function KpiFormPage() {
               <select
                 id="kpi-project"
                 {...register('projectId')}
-                className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                className={inputClass}
               >
                 <option value="">Pilih Project</option>
                 {projects.map((p) => (
@@ -298,7 +301,7 @@ export function KpiFormPage() {
                 {...register('strength')}
                 rows={2}
                 placeholder="Apa kelebihan karyawan ini?"
-                className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                className={textareaClass}
               />
             </div>
             <div>
@@ -310,7 +313,7 @@ export function KpiFormPage() {
                 {...register('weakness')}
                 rows={2}
                 placeholder="Apa kelemahan yang perlu diperbaiki?"
-                className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                className={textareaClass}
               />
             </div>
             <div>
@@ -322,7 +325,7 @@ export function KpiFormPage() {
                 {...register('recommendation')}
                 rows={2}
                 placeholder="Rekomendasi untuk pengembangan karyawan"
-                className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                className={textareaClass}
               />
             </div>
           </div>
@@ -331,13 +334,13 @@ export function KpiFormPage() {
         <div className="flex justify-end gap-2">
           <Link
             to="/kpi"
-            className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
+            className={buttonVariants({ variant: 'outline' })}
           >
             Batal
           </Link>
           <button
             type="submit"
-            className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+            className={buttonVariants()}
           >
             Simpan Penilaian
           </button>

@@ -7,6 +7,9 @@ import { Link, Navigate } from 'react-router-dom'
 import { z } from 'zod'
 import { useAuthStore } from '@/data/authStore'
 import { signUp } from '@/lib/supabaseAuth'
+import { inputClass } from '@/components/ui/field'
+import { buttonVariants } from '@/components/ui/button-variants'
+import { cn } from '@/lib/cn'
 
 const signUpSchema = z
   .object({
@@ -68,7 +71,7 @@ export function SignUpPage() {
             </p>
             <Link
               to="/login"
-              className="mt-4 inline-block w-full rounded-md bg-primary px-4 py-2 text-center text-sm font-medium text-primary-foreground hover:bg-primary/90"
+              className={cn(buttonVariants(), 'mt-4 w-full')}
             >
               Ke halaman Login
             </Link>
@@ -89,7 +92,7 @@ export function SignUpPage() {
                 <input
                   id="signup-nama"
                   {...register('nama')}
-                  className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                  className={inputClass}
                 />
                 {errors.nama && <p className="mt-1 text-xs text-destructive">{errors.nama.message}</p>}
               </div>
@@ -103,7 +106,7 @@ export function SignUpPage() {
                   type="email"
                   autoComplete="email"
                   {...register('email')}
-                  className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                  className={inputClass}
                 />
                 {errors.email && (
                   <p className="mt-1 text-xs text-destructive">{errors.email.message}</p>
@@ -119,7 +122,7 @@ export function SignUpPage() {
                   type="password"
                   autoComplete="new-password"
                   {...register('password')}
-                  className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                  className={inputClass}
                 />
                 {errors.password && (
                   <p className="mt-1 text-xs text-destructive">{errors.password.message}</p>
@@ -135,7 +138,7 @@ export function SignUpPage() {
                   type="password"
                   autoComplete="new-password"
                   {...register('konfirmasiPassword')}
-                  className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                  className={inputClass}
                 />
                 {errors.konfirmasiPassword && (
                   <p className="mt-1 text-xs text-destructive">{errors.konfirmasiPassword.message}</p>
@@ -147,7 +150,7 @@ export function SignUpPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
+                className={cn(buttonVariants(), 'w-full')}
               >
                 {submitting ? 'Memproses…' : 'Daftar'}
               </button>

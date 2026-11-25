@@ -1,5 +1,6 @@
 import type { ChangeEvent } from 'react';
 import { cn } from '@/lib/cn';
+import { inlineInputClass } from '@/components/ui/field';
 
 interface ScoreSliderProps {
   value: number;
@@ -37,7 +38,7 @@ export function ScoreSlider({ value, onChange, label, className }: ScoreSliderPr
         max={100}
         value={value}
         onChange={handleNumberChange}
-        className="w-16 rounded-md border border-border bg-surface px-2 py-1 text-right text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+        className={cn(inlineInputClass, 'h-9 w-16 px-2 text-right')}
         aria-label={label ? `${label} (angka)` : undefined}
       />
     </div>

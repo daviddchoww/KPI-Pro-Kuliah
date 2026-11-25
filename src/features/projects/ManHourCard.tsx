@@ -10,6 +10,8 @@ import { useEmployees } from '@/data/repositories/employees'
 import { createManHour, useManHoursByProject } from '@/data/repositories/manHours'
 import type { Project } from '@/data/types'
 import { formatDate } from '@/lib/format'
+import { inputClass } from '@/components/ui/field'
+import { buttonVariants } from '@/components/ui/button-variants'
 
 const manHourSchema = z.object({
   employeeId: z.string().min(1, 'Pilih karyawan'),
@@ -95,7 +97,7 @@ export function ManHourCard({ project }: ManHourCardProps) {
               <select
                 id="manhour-employee"
                 {...register('employeeId')}
-                className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                className={inputClass}
               >
                 <option value="">Pilih Karyawan</option>
                 {members.map((m) => (
@@ -116,7 +118,7 @@ export function ManHourCard({ project }: ManHourCardProps) {
                 id="manhour-tanggal"
                 type="date"
                 {...register('tanggal')}
-                className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                className={inputClass}
               />
               {errors.tanggal && (
                 <p className="mt-1 text-xs text-destructive">{errors.tanggal.message}</p>
@@ -134,7 +136,7 @@ export function ManHourCard({ project }: ManHourCardProps) {
               min={0}
               step={0.5}
               {...register('jam', { valueAsNumber: true })}
-              className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              className={inputClass}
             />
             {errors.jam && <p className="mt-1 text-xs text-destructive">{errors.jam.message}</p>}
           </div>
@@ -147,7 +149,7 @@ export function ManHourCard({ project }: ManHourCardProps) {
               id="manhour-keterangan"
               {...register('keterangan')}
               placeholder="Mengerjakan apa?"
-              className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              className={inputClass}
             />
           </div>
 
@@ -164,7 +166,7 @@ export function ManHourCard({ project }: ManHourCardProps) {
             </button>
             <button
               type="submit"
-              className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+              className={buttonVariants()}
             >
               Simpan
             </button>

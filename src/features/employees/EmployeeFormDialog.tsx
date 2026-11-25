@@ -8,6 +8,8 @@ import { ROLE_LABELS } from '@/constants/statuses';
 import { usePermissions } from '@/data/authStore';
 import { createEmployee, isEmailTaken, updateEmployee } from '@/data/repositories/employees';
 import type { Employee } from '@/data/types';
+import { inputClass } from '@/components/ui/field';
+import { buttonVariants } from '@/components/ui/button-variants';
 
 const employeeSchema = z.object({
   nama: z.string().trim().min(1, 'Nama wajib diisi'),
@@ -98,7 +100,7 @@ export function EmployeeFormDialog({ open, onOpenChange, employee }: EmployeeFor
           <input
             id="employee-nama"
             {...register('nama')}
-            className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            className={inputClass}
           />
           {errors.nama && <p className="mt-1 text-xs text-destructive">{errors.nama.message}</p>}
         </div>
@@ -114,7 +116,7 @@ export function EmployeeFormDialog({ open, onOpenChange, employee }: EmployeeFor
             // (dikunci juga di database, migrations/0012).
             readOnly={isEdit && !isAdmin}
             {...register('email')}
-            className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground read-only:bg-muted read-only:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            className={inputClass}
           />
           {isEdit && !isAdmin && (
             <p className="mt-1 text-xs text-muted-foreground">Hanya Admin yang boleh mengubah email.</p>
@@ -130,7 +132,7 @@ export function EmployeeFormDialog({ open, onOpenChange, employee }: EmployeeFor
             <input
               id="employee-posisi"
               {...register('posisi')}
-              className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              className={inputClass}
             />
           </div>
           <div>
@@ -140,7 +142,7 @@ export function EmployeeFormDialog({ open, onOpenChange, employee }: EmployeeFor
             <input
               id="employee-departemen"
               {...register('departemen')}
-              className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              className={inputClass}
             />
           </div>
         </div>
@@ -154,7 +156,7 @@ export function EmployeeFormDialog({ open, onOpenChange, employee }: EmployeeFor
               <select
                 id="employee-role"
                 {...register('role')}
-                className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                className={inputClass}
               >
                 <option value="employee">Karyawan</option>
                 <option value="supervisor">Supervisor</option>
@@ -186,7 +188,7 @@ export function EmployeeFormDialog({ open, onOpenChange, employee }: EmployeeFor
               id="employee-tanggal"
               type="date"
               {...register('tanggalBergabung')}
-              className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              className={inputClass}
             />
           </div>
         </div>
@@ -201,7 +203,7 @@ export function EmployeeFormDialog({ open, onOpenChange, employee }: EmployeeFor
           </button>
           <button
             type="submit"
-            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+            className={buttonVariants()}
           >
             Simpan Karyawan
           </button>

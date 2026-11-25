@@ -7,6 +7,9 @@ import { Link, Navigate, useLocation } from 'react-router-dom'
 import { z } from 'zod'
 import { useAuthStore } from '@/data/authStore'
 import { signIn } from '@/lib/supabaseAuth'
+import { inputClass } from '@/components/ui/field'
+import { buttonVariants } from '@/components/ui/button-variants'
+import { cn } from '@/lib/cn'
 
 const loginSchema = z.object({
   email: z.string().trim().min(1, 'Email wajib diisi').email('Format email tidak valid'),
@@ -61,7 +64,7 @@ export function LoginPage() {
               type="email"
               autoComplete="email"
               {...register('email')}
-              className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              className={inputClass}
             />
             {errors.email && <p className="mt-1 text-xs text-destructive">{errors.email.message}</p>}
           </div>
@@ -75,7 +78,7 @@ export function LoginPage() {
               type="password"
               autoComplete="current-password"
               {...register('password')}
-              className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              className={inputClass}
             />
             {errors.password && (
               <p className="mt-1 text-xs text-destructive">{errors.password.message}</p>
@@ -87,7 +90,7 @@ export function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
+            className={cn(buttonVariants(), 'w-full')}
           >
             {submitting ? 'Memproses…' : 'Masuk'}
           </button>

@@ -6,6 +6,8 @@ import { Dialog } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
 import { createCriteria, updateCriteria, useCriteria } from '@/data/repositories/criteria';
 import type { KpiCriteria } from '@/data/types';
+import { inputClass, textareaClass } from '@/components/ui/field';
+import { buttonVariants } from '@/components/ui/button-variants';
 
 const criteriaSchema = z.object({
   nama: z.string().trim().min(1, 'Nama wajib diisi'),
@@ -75,7 +77,7 @@ export function CriteriaFormDialog({ open, onOpenChange, criteria }: CriteriaFor
           <input
             id="criteria-nama"
             {...register('nama')}
-            className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            className={inputClass}
           />
           {errors.nama && <p className="mt-1 text-xs text-destructive">{errors.nama.message}</p>}
         </div>
@@ -89,7 +91,7 @@ export function CriteriaFormDialog({ open, onOpenChange, criteria }: CriteriaFor
             {...register('deskripsi')}
             rows={2}
             placeholder="Pertanyaan panduan penilaian"
-            className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            className={textareaClass}
           />
         </div>
 
@@ -100,7 +102,7 @@ export function CriteriaFormDialog({ open, onOpenChange, criteria }: CriteriaFor
           <select
             id="criteria-tipe"
             {...register('tipe')}
-            className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            className={inputClass}
           >
             <option value="hardskill">Hardskill</option>
             <option value="softskill">Softskill</option>
@@ -141,7 +143,7 @@ export function CriteriaFormDialog({ open, onOpenChange, criteria }: CriteriaFor
           </button>
           <button
             type="submit"
-            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+            className={buttonVariants()}
           >
             Simpan
           </button>

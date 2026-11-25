@@ -15,6 +15,7 @@ import { useCriteria } from '@/data/repositories/criteria'
 import { useEmployee } from '@/data/repositories/employees'
 import type { CriteriaScore } from '@/data/types'
 import { formatScore } from '@/lib/format'
+import { buttonVariants } from '@/components/ui/button-variants'
 
 export function KpiDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -83,7 +84,7 @@ export function KpiDetailPage() {
           {isEditor && (
             <Link
               to={`/kpi/new?editId=${assessment.id}`}
-              className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
+              className={buttonVariants({ variant: 'outline' })}
             >
               Edit
             </Link>

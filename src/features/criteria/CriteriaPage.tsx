@@ -9,6 +9,7 @@ import { usePermissions } from '@/data/authStore'
 import { deleteCriteria, updateCriteria, useCriteria } from '@/data/repositories/criteria'
 import type { KpiCriteria } from '@/data/types'
 import { CriteriaFormDialog } from '@/features/criteria/CriteriaFormDialog'
+import { buttonVariants } from '@/components/ui/button-variants'
 
 export function CriteriaPage() {
   const criteria = useCriteria()
@@ -40,7 +41,7 @@ export function CriteriaPage() {
             <button
               type="button"
               onClick={openCreate}
-              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+              className={buttonVariants()}
             >
               <Plus className="size-4" />
               Tambah Kriteria
