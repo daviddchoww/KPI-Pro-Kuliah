@@ -1,8 +1,34 @@
-# KPI Vista Maritim Indonesia (dulu: KPI Pro / Performax) — Rekap Progress
+# KPI Promax (clone redesign dari KPI Vista Maritim Indonesia V0.1) — Rekap Progress
 
 > Baca ini dulu kalau lanjut kerja di sesi berikutnya — semua konteks penting ada di sini.
-> **Bagian "SESI 2026-10-21" di bawah adalah status terbaru dan menggantikan bagian lama
-> yang bertentangan** (mis. §3/§6 bilang "belum di-commit": itu sudah di-commit di `9e6b4f4`).
+> Bagian **"KPI PROMAX"** di bawah adalah status repo ini. Semua bagian setelahnya adalah
+> riwayat V0.1 (folder `KPI V0.1`), dan referensi Supabase/Vercel di sana **milik V0.1**,
+> bukan milik Promax.
+
+---
+
+## KPI PROMAX — SESI 2026-11-25 (terbaru)
+
+- **Asal:** `git clone` lokal dari `KPI V0.1` @ `d867dff` ke folder `KPI Promax`. Remote `origin`
+  dihapus; `.env.local` & `.vercel` V0.1 tidak ikut, jadi repo ini tidak bisa menyentuh backend V0.1.
+- **Redesign UI "Maritime Command"** (spec & plan di `docs/superpowers/`), dipandu skill UI/UX Pro Max
+  (palet Analytics/GIS Dashboard, font Friendly SaaS, data-dense + minimal) dan alur Superpowers
+  (brainstorming → writing-plans → eksekusi). Logika bisnis, role, dan skema DB **tidak berubah**.
+  - Token terang/gelap di `index.css`, toggle tema (terang/gelap/sistem), font Plus Jakarta Sans lokal.
+  - Primitive `components/ui/*`; tombol & input di semua form diganti lewat codemod.
+  - Layout baru: sidebar navy bergrup (ciut default di tablet), topbar + breadcrumb, bottom nav mobile
+    (maks. 5 slot), AuthShell split untuk Login/Daftar/Menunggu Persetujuan.
+  - Dashboard bento + hero skor karyawan, podium ranking, skor KPI live lengket di form, banner profil,
+    404 baru, PasswordInput (tampilkan/sembunyikan), skeleton & lazy-load per route.
+  - Animasi Recharts dimatikan bila `prefers-reduced-motion`.
+- **Verifikasi:** 47 test lolos (30 lama + 17 baru: tema, button, nav per role), `tsc`/lint/build bersih.
+  QA visual dengan Edge headless di 390/820/1440 px, terang & gelap, role Karyawan dan HR/PM
+  (sesi disimulasikan lewat hook dev `window.__kpiQa`, data seed, mode offline).
+- **Backend baru (BELUM dibuat):** Supabase project baru → migrasi 0001–0017 → (opsional)
+  `supabase/demo_data.sql` (dibuat otomatis dari `seed.ts`) → daftar akun → `supabase/bootstrap_admin.sql`.
+  Lalu Vercel project baru + env `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY`. Langkah lengkap di README.
+- **Belum dicek di backend sungguhan:** alur Laporan Harian/Konfirmasi dengan data asli
+  (di QA offline RPC-nya gagal, wajar), unggah foto profil, dan Edge Function.
 
 ---
 

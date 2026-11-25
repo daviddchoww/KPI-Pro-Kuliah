@@ -1,11 +1,35 @@
-# KPI Pro (Performax)
+# KPI Promax
 
-Aplikasi dashboard manajemen project + penilaian performa karyawan.
-Spesifikasi lengkap ada di [`KPI-PRO-SPEC.md`](./KPI-PRO-SPEC.md).
+Versi redesign dari **KPI Vista Maritim Indonesia (V0.1)**: dashboard manajemen
+project, penilaian KPI karyawan, dan laporan harian, dengan UI/UX baru
+"Maritime Command". Fitur, aturan role, dan skema database **identik** dengan
+V0.1; yang berubah hanya tampilan. Backend-nya terpisah (Supabase & Vercel
+project sendiri).
 
-Stack: Vite · React 18 + TypeScript · Tailwind CSS · shadcn/ui · React Router v6 ·
-Zustand (persist ke localStorage) · react-hook-form + zod · Recharts · date-fns ·
-Vitest + React Testing Library · Supabase (PostgreSQL).
+- Spec desain: [`docs/superpowers/specs/2026-11-25-kpi-promax-design.md`](docs/superpowers/specs/2026-11-25-kpi-promax-design.md)
+- Rencana implementasi: [`docs/superpowers/plans/2026-11-25-kpi-promax-redesign.md`](docs/superpowers/plans/2026-11-25-kpi-promax-redesign.md)
+- Spesifikasi fitur asli: [`KPI-PRO-SPEC.md`](./KPI-PRO-SPEC.md)
+
+Stack: Vite · React 18 + TypeScript · Tailwind CSS v4 · Radix · cva · React Router v6 ·
+Zustand · react-hook-form + zod · Recharts · date-fns · Vitest + RTL · Supabase.
+
+## Design system
+
+Semua warna adalah token semantik di `src/index.css` (`:root` = terang, `.dark` = gelap):
+navy `--sidebar`, teal laut `--primary`, amber `--accent`, plus token status/role/rating.
+Komponen tidak boleh memakai hex atau palet Tailwind mentah (pengecualian yang
+disengaja: warna inisial `Avatar` dan scrim overlay dialog).
+
+| Bagian | File |
+|---|---|
+| Token, dark mode, animasi | `src/index.css`, skrip tema awal di `index.html` |
+| Tema (terang/gelap/sistem) | `src/lib/theme.ts`, `components/layout/ThemeToggle.tsx` |
+| Primitive | `src/components/ui/` — `button`, `button-variants`, `field`, `card`, `badge`, `skeleton`, `dialog`, `switch`, `password-input` |
+| Layout | `components/layout/` — `Sidebar`, `Topbar`, `BottomNav` (mobile), `AuthShell`, `nav.ts` (menu per role) |
+| Chart | `components/common/chartTheme.ts`; animasi dimatikan bila `prefers-reduced-motion` |
+
+Font Plus Jakarta Sans dibundel lewat `@fontsource-variable` (tanpa CDN).
+Halaman di-lazy-load per route (`src/App.tsx`).
 
 ## Menjalankan
 
@@ -16,34 +40,37 @@ npm run dev          # http://localhost:5173
 
 Perintah lain: `npm run build`, `npm run test`, `npm run lint`.
 
-## Menyiapkan database
+Saat `npm run dev`, store dibuka ke `window.__kpiQa` (lihat `src/main.tsx`) untuk
+QA visual; blok ini otomatis dibuang dari build production.
 
-Aplikasi tetap jalan tanpa Supabase — datanya disimpan di localStorage browser
-dan sebuah banner kuning memberi tahu bahwa perubahan belum tersinkron. Untuk
-persistensi lintas perangkat, siapkan Supabase:
+## Menyiapkan backend baru (Supabase)
 
-1. Salin `.env.example` menjadi `.env.local`, isi `VITE_SUPABASE_URL` dan
-   `VITE_SUPABASE_ANON_KEY` dari Project Settings → API.
-2. Buka **SQL Editor** di Supabase Dashboard, lalu jalankan berurutan:
-   - `supabase/migrations/0001_init.sql` — 8 tabel, index, dan foreign key.
-   - `supabase/migrations/0002_rls.sql` — Row Level Security.
-3. Jalankan ulang aplikasi. Kalau tabel `employees` masih kosong, seed data
-   otomatis diunggah pada pemuatan pertama (lihat `src/data/bootstrap.ts`).
+1. Buat project baru di Supabase. Salin `.env.example` → `.env.local`, isi
+   `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY` (Project Settings → API).
+2. **SQL Editor** → jalankan `supabase/migrations/0001` s.d. `0017` berurutan.
+3. (Opsional) jalankan `supabase/demo_data.sql` — data demo yang sama dengan `seed.ts`.
+4. Buka aplikasi → **Daftar** dengan email Anda → ganti email di
+   `supabase/bootstrap_admin.sql` → jalankan di SQL Editor → login sebagai Admin.
+5. Edge Function `supabase/functions/delete-auth-user` (dipakai saat Admin menghapus
+   akun): deploy lewat Dashboard → Edge Functions, atau `supabase functions deploy delete-auth-user`.
+6. Authentication → URL Configuration: Site URL & Redirect URL = domain Vercel KPI Promax.
+   Authentication → Sign In / Providers: atur "Confirm email" sesuai kebutuhan.
 
-> ⚠️ **Keamanan.** Aplikasi ini belum punya autentikasi: browser memanggil
-> Supabase memakai anon key yang ikut ter-bundle di JavaScript publik, dan
-> policy di `0002_rls.sql` memberi akses baca-tulis penuh ke `anon`. Selama
-> login belum ada, jangan simpan data sensitif di project Supabase ini.
+## Deploy (Vercel)
+
+Project Vercel terpisah dari V0.1. Set environment variable `VITE_SUPABASE_URL` dan
+`VITE_SUPABASE_ANON_KEY` (Production) di Vercel, lalu dari folder ini:
+
+```bash
+npx vercel@latest deploy --prod
+```
+
+`vercel.json` sudah berisi rewrite SPA.
 
 ## Arsitektur data
 
-Semua akses data lewat lapisan repository di `src/data/repositories/*`.
-Komponen tidak pernah menyentuh store atau Supabase secara langsung.
-
-Alurnya: Zustand (`src/data/store.ts`) adalah sumber data untuk seluruh UI dan
-di-persist ke localStorage. Saat aplikasi dimuat, `src/data/bootstrap.ts`
-mencoba menarik data dari Supabase; kalau gagal, salinan localStorage yang
-dipakai dan `syncStatus` di store diset `offline`. Setiap operasi tulis
-diterapkan ke store lebih dulu, lalu dikirim ke Supabase secara fire-and-forget
-oleh `src/lib/supabaseSync.ts` — kegagalannya dilaporkan lewat banner, bukan
-cuma ke console.
+Tidak berubah dari V0.1. Semua akses data lewat `src/data/repositories/*`; Zustand
+(`src/data/store.ts`) jadi sumber data UI dan di-persist ke localStorage;
+`src/data/bootstrap.ts` menarik data dari Supabase (offline → salinan lokal +
+banner); tulisan dikirim fire-and-forget oleh `src/lib/supabaseSync.ts`. Keamanan
+dijaga RLS + trigger di `supabase/migrations/` (lihat `PROGRESS.md`).
