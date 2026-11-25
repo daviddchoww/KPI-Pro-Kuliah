@@ -5,7 +5,7 @@ import { Avatar } from '@/components/common/Avatar'
 import { BrandLogo } from '@/components/common/BrandLogo'
 import { RoleBadge } from '@/components/common/RoleBadge'
 import { visibleNav, type NavGroup } from '@/components/layout/nav'
-import { APP_NAME, COMPANY_NAME } from '@/constants/brand'
+import { APP_NAME, APP_TAGLINE } from '@/constants/brand'
 import { useCurrentEmployee, usePermissions } from '@/data/authStore'
 import { cn } from '@/lib/cn'
 import { useAvatarUrl } from '@/lib/profile'
@@ -75,7 +75,7 @@ export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
         <BrandLogo title="" className="size-10 drop-shadow-[0_4px_14px_rgba(45,212,191,0.25)]" />
         <div className={cn('min-w-0 leading-tight', hideWhenCollapsed)}>
           <p className="truncate text-[15px] font-extrabold tracking-tight">{APP_NAME}</p>
-          <p className="truncate text-xs text-sidebar-muted">{COMPANY_NAME}</p>
+          <p className="truncate text-xs text-sidebar-muted">{APP_TAGLINE}</p>
         </div>
       </div>
 

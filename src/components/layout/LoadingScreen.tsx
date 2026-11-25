@@ -7,7 +7,7 @@ import { cn } from '@/lib/cn'
 
 export type LoadingStage = 'session' | 'access' | 'data'
 
-// Judul bertema pelayaran (sesuai brand Vista Maritim), keterangan aslinya
+// Judul bertema pelayaran (tema maritim), keterangan aslinya
 // tetap ditampilkan di bawahnya supaya user tahu apa yang sedang terjadi.
 const STAGES: { key: LoadingStage; title: string; detail: string }[] = [
   { key: 'session', title: 'Menyiapkan kapal', detail: 'Memeriksa sesi login' },

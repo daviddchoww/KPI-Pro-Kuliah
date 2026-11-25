@@ -2,7 +2,7 @@ import { BarChart3, ClipboardCheck, FolderKanban } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { BrandLogo } from '@/components/common/BrandLogo'
 import { ThemeToggle } from '@/components/layout/ThemeToggle'
-import { APP_NAME, COMPANY_NAME } from '@/constants/brand'
+import { APP_NAME, APP_TAGLINE } from '@/constants/brand'
 
 const HIGHLIGHTS = [
   { icon: BarChart3, title: 'Penilaian KPI terukur', text: 'Skor per kriteria hardskill & softskill, lengkap dengan riwayatnya.' },
@@ -39,13 +39,13 @@ export function AuthShell({ children }: AuthShellProps) {
           <BrandLogo title="" className="size-12 drop-shadow-[0_6px_20px_rgba(45,212,191,0.3)]" />
           <div className="leading-tight">
             <p className="text-lg font-extrabold tracking-tight">{APP_NAME}</p>
-            <p className="text-sm text-sidebar-muted">{COMPANY_NAME}</p>
+            <p className="text-sm text-sidebar-muted">{APP_TAGLINE}</p>
           </div>
         </div>
 
         <div className="relative max-w-lg">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-sidebar-active">
-            Performance Command Center
+            KPI &amp; Project Management
           </p>
           <h2 className="mt-4 text-4xl font-extrabold leading-[1.1] tracking-tight xl:text-5xl">
             Kinerja tim, terukur & transparan.
@@ -66,7 +66,7 @@ export function AuthShell({ children }: AuthShellProps) {
         </div>
 
         <p className="relative text-xs text-sidebar-muted">
-          © {new Date().getFullYear()} {COMPANY_NAME}
+          © {new Date().getFullYear()} {APP_NAME}
         </p>
       </aside>
 
@@ -77,7 +77,7 @@ export function AuthShell({ children }: AuthShellProps) {
             <BrandLogo title="" className="size-9" />
             <div className="leading-tight">
               <p className="text-sm font-extrabold tracking-tight text-foreground">{APP_NAME}</p>
-              <p className="text-xs text-muted-foreground">{COMPANY_NAME}</p>
+              <p className="text-xs text-muted-foreground">{APP_TAGLINE}</p>
             </div>
           </div>
           <ThemeToggle />
