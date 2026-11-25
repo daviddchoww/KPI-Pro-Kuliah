@@ -48,18 +48,18 @@ export function LoadingScreen({ stage }: LoadingScreenProps) {
     stage === 'data' && lastLabel ? `${lastLabel} selesai · ${done}/${total}` : current.detail
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-slate-950 via-slate-900 to-blue-950 px-4 text-white">
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-sidebar bg-[radial-gradient(900px_420px_at_50%_110%,rgb(45_212_191_/_0.16),transparent_70%)] px-4 text-white">
       <BrandLogo
         variant="onDark"
-        className="mb-4 size-20 drop-shadow-[0_0_18px_rgba(56,189,248,0.35)]"
+        className="mb-4 size-20 drop-shadow-[0_0_18px_rgba(45,212,191,0.35)]"
       />
-      <p className="text-xs font-semibold uppercase tracking-[0.25em] text-sky-300/80">
+      <p className="text-xs font-semibold uppercase tracking-[0.25em] text-sidebar-active/85">
         {APP_NAME}
       </p>
 
       <p className="mt-6 text-6xl font-bold tabular-nums tracking-tight sm:text-7xl">
         {percent}
-        <span className="text-3xl text-sky-300/80 sm:text-4xl">%</span>
+        <span className="text-3xl text-sidebar-active/85 sm:text-4xl">%</span>
       </p>
 
       <div
@@ -73,7 +73,7 @@ export function LoadingScreen({ stage }: LoadingScreenProps) {
       >
         {/* Ombak belakang */}
         <svg
-          className="animate-wave-slow absolute bottom-0 left-0 h-[4.5rem] w-[200%] text-sky-500/25"
+          className="animate-wave-slow absolute bottom-0 left-0 h-[4.5rem] w-[200%] text-sidebar-active/20"
           viewBox="0 0 1200 40"
           preserveAspectRatio="none"
         >
@@ -82,21 +82,21 @@ export function LoadingScreen({ stage }: LoadingScreenProps) {
 
         {/* Jejak buih di belakang kapal = kemajuan yang sudah ditempuh */}
         <div
-          className="absolute bottom-10 left-[8%] h-0.5 rounded-full bg-gradient-to-r from-transparent to-sky-200/80 transition-[width] duration-500 ease-out"
+          className="absolute bottom-10 left-[8%] h-0.5 rounded-full bg-gradient-to-r from-transparent to-sidebar-active/80 transition-[width] duration-500 ease-out"
           style={{ width: `${shipLeft - 8}%` }}
         />
-        <Anchor className="absolute bottom-10 right-[10%] size-5 text-sky-300/70" />
+        <Anchor className="absolute bottom-10 right-[10%] size-5 text-sidebar-active/70" />
 
         <div
           className="absolute bottom-9 transition-[left] duration-500 ease-out"
           style={{ left: `${shipLeft}%` }}
         >
-          <Ship className="animate-ship-bob size-10 text-white drop-shadow-[0_2px_8px_rgba(56,189,248,0.7)]" />
+          <Ship className="animate-ship-bob size-10 text-white drop-shadow-[0_2px_8px_rgba(45,212,191,0.6)]" />
         </div>
 
         {/* Ombak depan, sedikit menutupi lambung kapal */}
         <svg
-          className="animate-wave-fast absolute bottom-0 left-0 h-12 w-[200%] text-sky-400/35"
+          className="animate-wave-fast absolute bottom-0 left-0 h-12 w-[200%] text-sidebar-active/30"
           viewBox="0 0 1200 40"
           preserveAspectRatio="none"
         >
@@ -106,7 +106,7 @@ export function LoadingScreen({ stage }: LoadingScreenProps) {
 
       <div className="mt-6 text-center" role="status" aria-live="polite">
         <p className="text-lg font-semibold">{current.title}…</p>
-        <p className="mt-1 text-sm text-sky-200/70">{detail}</p>
+        <p className="mt-1 text-sm text-sidebar-muted">{detail}</p>
       </div>
 
       <div className="mt-5 flex items-center gap-2">
@@ -115,7 +115,7 @@ export function LoadingScreen({ stage }: LoadingScreenProps) {
             key={s.key}
             className={cn(
               'h-1.5 rounded-full transition-all duration-500',
-              index < stageIndex && 'w-6 bg-sky-400',
+              index < stageIndex && 'w-6 bg-sidebar-active',
               index === stageIndex && 'w-10 bg-white',
               index > stageIndex && 'w-6 bg-white/20',
             )}
@@ -124,7 +124,7 @@ export function LoadingScreen({ stage }: LoadingScreenProps) {
       </div>
 
       {slow && (
-        <p className="mt-8 max-w-xs text-center text-xs text-sky-200/70">
+        <p className="mt-8 max-w-xs text-center text-xs text-sidebar-muted">
           Ombak sedang tinggi — koneksi agak lambat. Data tetap sedang diambil, mohon tunggu
           sebentar.
         </p>

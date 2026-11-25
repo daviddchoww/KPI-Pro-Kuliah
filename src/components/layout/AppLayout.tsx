@@ -1,18 +1,38 @@
-import { useState } from 'react'
-import { Menu } from 'lucide-react'
-import { Outlet } from 'react-router-dom'
-import { BrandLogo } from '@/components/common/BrandLogo'
+import { useEffect, useState } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
+import { BottomNav } from '@/components/layout/BottomNav'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { SyncStatusBanner } from '@/components/layout/SyncStatusBanner'
-import { APP_NAME } from '@/constants/brand'
+import { Topbar } from '@/components/layout/Topbar'
 
 export function AppLayout() {
-  // Drawer ditutup lewat onNavigate di tiap NavLink dan lewat overlay — saat
-  // terbuka, overlay menutupi konten sehingga tidak ada jalur navigasi lain.
+  // Drawer mobile ditutup lewat onNavigate di tiap NavLink, overlay, atau Escape.
   const [mobileOpen, setMobileOpen] = useState(false)
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    if (!mobileOpen) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [mobileOpen])
+
+  // Kembali ke atas setiap pindah halaman.
+  useEffect(() => {
+    window.scrollTo({ top: 0 })
+  }, [pathname])
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="flex min-h-dvh">
+      <a
+        href="#konten"
+        className="sr-only z-[60] rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+      >
+        Lewati ke konten
+      </a>
+
       <Sidebar mobileOpen={mobileOpen} onNavigate={() => setMobileOpen(false)} />
 
       {mobileOpen && (
@@ -20,30 +40,26 @@ export function AppLayout() {
           type="button"
           aria-label="Tutup menu"
           onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 z-40 bg-black/50 md:hidden"
+          className="fixed inset-0 z-40 animate-fade-in bg-slate-950/55 backdrop-blur-[2px] md:hidden"
         />
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex h-14 items-center gap-3 border-b border-border bg-surface px-4 md:hidden">
-          <button
-            type="button"
-            onClick={() => setMobileOpen(true)}
-            aria-label="Buka menu"
-            aria-expanded={mobileOpen}
-            className="rounded-md p-2 text-foreground transition-colors hover:bg-muted"
-          >
-            <Menu className="size-5" />
-          </button>
-          <BrandLogo className="size-7" />
-          <span className="truncate text-sm font-bold text-foreground">{APP_NAME}</span>
-        </div>
+        <Topbar menuOpen={mobileOpen} onOpenMenu={() => setMobileOpen(true)} />
 
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8">
+        <main
+          id="konten"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-[1440px] flex-1 px-4 pb-28 pt-6 focus:outline-none sm:px-6 md:pb-10 lg:px-8 lg:pt-8"
+        >
           <SyncStatusBanner />
-          <Outlet />
+          <div key={pathname} className="animate-fade-up">
+            <Outlet />
+          </div>
         </main>
       </div>
+
+      <BottomNav onOpenMenu={() => setMobileOpen(true)} />
     </div>
   )
 }

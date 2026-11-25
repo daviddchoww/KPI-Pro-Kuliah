@@ -1,14 +1,17 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { BrandLogo } from '@/components/common/BrandLogo'
-import { APP_NAME } from '@/constants/brand'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, Navigate } from 'react-router-dom'
 import { z } from 'zod'
 import { useAuthStore } from '@/data/authStore'
 import { signUp } from '@/lib/supabaseAuth'
-import { inputClass } from '@/components/ui/field'
+import { AlertCircle, MailCheck } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { AuthShell } from '@/components/layout/AuthShell'
+import { Button } from '@/components/ui/button'
 import { buttonVariants } from '@/components/ui/button-variants'
+import { fieldErrorClass, inputClass, labelClass } from '@/components/ui/field'
+import { PasswordInput } from '@/components/ui/password-input'
 import { cn } from '@/lib/cn'
 
 const signUpSchema = z
@@ -54,117 +57,130 @@ export function SignUpPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <div className="w-full max-w-sm rounded-xl border border-border bg-surface p-6 shadow-sm">
-        <div className="mb-6 flex items-center gap-3">
-          <BrandLogo className="size-12" />
-          <span className="text-lg font-bold leading-tight text-foreground">{APP_NAME}</span>
+    <AuthShell>
+      {done ? (
+        <div className="text-center">
+          <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-success/12 text-success ring-8 ring-success/5">
+            <MailCheck className="size-7" aria-hidden="true" />
+          </span>
+          <h1 className="mt-6 text-2xl font-extrabold tracking-tight text-foreground">Akun berhasil dibuat</h1>
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+            Cek inbox Anda dan klik link verifikasi email (kalau diminta). Setelah itu akun
+            Anda menunggu persetujuan Admin sebelum bisa melihat data — hubungi Admin
+            perusahaan supaya akun Anda ditautkan ke data karyawan yang benar.
+          </p>
+          <Link to="/login" className={cn(buttonVariants({ size: 'lg' }), 'mt-8 w-full')}>
+            Ke halaman Login
+          </Link>
         </div>
+      ) : (
+        <>
+          <h1 className="text-3xl font-extrabold tracking-tight text-foreground">Daftar akun</h1>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            Pakai email kerja Anda. Setiap akun baru harus disetujui Admin dulu sebelum
+            bisa melihat data.
+          </p>
 
-        {done ? (
-          <>
-            <h1 className="text-xl font-bold text-foreground">Akun berhasil dibuat</h1>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Cek inbox Anda dan klik link verifikasi email (kalau diminta). Setelah itu akun
-              Anda menunggu persetujuan Admin sebelum bisa melihat data — hubungi Admin
-              perusahaan supaya akun Anda ditautkan ke data karyawan yang benar.
-            </p>
-            <Link
-              to="/login"
-              className={cn(buttonVariants(), 'mt-4 w-full')}
+          <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-4" noValidate>
+            <Field id="signup-nama" label="Nama Lengkap" error={errors.nama?.message}>
+              <input
+                id="signup-nama"
+                autoComplete="name"
+                aria-invalid={Boolean(errors.nama)}
+                {...register('nama')}
+                className={inputClass}
+              />
+            </Field>
+
+            <Field id="signup-email" label="Email" error={errors.email?.message}>
+              <input
+                id="signup-email"
+                type="email"
+                autoComplete="email"
+                placeholder="nama@perusahaan.com"
+                aria-invalid={Boolean(errors.email)}
+                {...register('email')}
+                className={inputClass}
+              />
+            </Field>
+
+            <Field
+              id="signup-password"
+              label="Password"
+              error={errors.password?.message}
+              hint="Minimal 8 karakter."
             >
-              Ke halaman Login
-            </Link>
-          </>
-        ) : (
-          <>
-            <h1 className="text-xl font-bold text-foreground">Daftar Akun</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Pakai email kerja Anda. Setiap akun baru harus disetujui Admin dulu sebelum
-              bisa melihat data.
-            </p>
+              <PasswordInput
+                id="signup-password"
+                autoComplete="new-password"
+                aria-invalid={Boolean(errors.password)}
+                {...register('password')}
+              />
+            </Field>
 
-            <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
-              <div>
-                <label htmlFor="signup-nama" className="text-sm font-medium text-foreground">
-                  Nama Lengkap
-                </label>
-                <input
-                  id="signup-nama"
-                  {...register('nama')}
-                  className={inputClass}
-                />
-                {errors.nama && <p className="mt-1 text-xs text-destructive">{errors.nama.message}</p>}
-              </div>
+            <Field id="signup-konfirmasi" label="Konfirmasi Password" error={errors.konfirmasiPassword?.message}>
+              <PasswordInput
+                id="signup-konfirmasi"
+                autoComplete="new-password"
+                aria-invalid={Boolean(errors.konfirmasiPassword)}
+                {...register('konfirmasiPassword')}
+              />
+            </Field>
 
-              <div>
-                <label htmlFor="signup-email" className="text-sm font-medium text-foreground">
-                  Email
-                </label>
-                <input
-                  id="signup-email"
-                  type="email"
-                  autoComplete="email"
-                  {...register('email')}
-                  className={inputClass}
-                />
-                {errors.email && (
-                  <p className="mt-1 text-xs text-destructive">{errors.email.message}</p>
-                )}
-              </div>
-
-              <div>
-                <label htmlFor="signup-password" className="text-sm font-medium text-foreground">
-                  Password
-                </label>
-                <input
-                  id="signup-password"
-                  type="password"
-                  autoComplete="new-password"
-                  {...register('password')}
-                  className={inputClass}
-                />
-                {errors.password && (
-                  <p className="mt-1 text-xs text-destructive">{errors.password.message}</p>
-                )}
-              </div>
-
-              <div>
-                <label htmlFor="signup-konfirmasi" className="text-sm font-medium text-foreground">
-                  Konfirmasi Password
-                </label>
-                <input
-                  id="signup-konfirmasi"
-                  type="password"
-                  autoComplete="new-password"
-                  {...register('konfirmasiPassword')}
-                  className={inputClass}
-                />
-                {errors.konfirmasiPassword && (
-                  <p className="mt-1 text-xs text-destructive">{errors.konfirmasiPassword.message}</p>
-                )}
-              </div>
-
-              {formError && <p className="text-sm text-destructive">{formError}</p>}
-
-              <button
-                type="submit"
-                disabled={submitting}
-                className={cn(buttonVariants(), 'w-full')}
+            {formError && (
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-sm text-destructive"
               >
-                {submitting ? 'Memproses…' : 'Daftar'}
-              </button>
-            </form>
+                <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                {formError}
+              </div>
+            )}
 
-            <p className="mt-4 text-center text-sm text-muted-foreground">
-              Sudah punya akun?{' '}
-              <Link to="/login" className="font-medium text-primary hover:underline">
-                Masuk
-              </Link>
-            </p>
-          </>
-        )}
-      </div>
+            <Button type="submit" size="lg" loading={submitting} className="mt-2 w-full">
+              {submitting ? 'Memproses…' : 'Daftar'}
+            </Button>
+          </form>
+
+          <p className="mt-8 text-center text-sm text-muted-foreground">
+            Sudah punya akun?{' '}
+            <Link to="/login" className="font-semibold text-primary underline-offset-4 hover:underline">
+              Masuk
+            </Link>
+          </p>
+        </>
+      )}
+    </AuthShell>
+  )
+}
+
+function Field({
+  id,
+  label,
+  error,
+  hint,
+  children,
+}: {
+  id: string
+  label: string
+  error?: string
+  hint?: string
+  children: ReactNode
+}) {
+  return (
+    <div>
+      <label htmlFor={id} className={labelClass}>
+        {label}
+      </label>
+      {children}
+      {error ? (
+        <p className={fieldErrorClass} role="alert">
+          <AlertCircle className="size-3.5" aria-hidden="true" />
+          {error}
+        </p>
+      ) : (
+        hint && <p className="mt-1.5 text-xs text-muted-foreground">{hint}</p>
+      )}
     </div>
   )
 }

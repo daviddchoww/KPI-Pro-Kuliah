@@ -1,14 +1,16 @@
 import { cn } from '@/lib/cn';
 
+// Warna identitas inisial (sengaja di luar token): shade 600/700 agar teks
+// putih tetap kontras >= 4.5:1.
 const PALETTE = [
-  'bg-blue-500',
-  'bg-purple-500',
-  'bg-emerald-500',
-  'bg-amber-500',
-  'bg-pink-500',
-  'bg-teal-500',
-  'bg-indigo-500',
-  'bg-rose-500',
+  'bg-blue-600',
+  'bg-violet-600',
+  'bg-emerald-700',
+  'bg-amber-700',
+  'bg-pink-600',
+  'bg-teal-700',
+  'bg-indigo-600',
+  'bg-rose-600',
 ];
 
 const SIZE_STYLES = {
@@ -59,7 +61,7 @@ export function Avatar({ name, size = 'md', className, src }: AvatarProps) {
   return (
     <div
       className={cn(
-        'flex shrink-0 items-center justify-center rounded-full font-semibold text-white',
+        'flex shrink-0 select-none items-center justify-center rounded-full font-bold tracking-wide text-white',
         SIZE_STYLES[size],
         color,
         className,

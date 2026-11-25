@@ -1,47 +1,26 @@
-import {
-  BarChart3,
-  ChevronLeft,
-  ChevronRight,
-  ClipboardCheck,
-  ClipboardList,
-  FolderKanban,
-  LayoutGrid,
-  LogOut,
-  Star,
-  Trophy,
-  UserCircle,
-  Users,
-} from 'lucide-react'
+import { ChevronsLeft, ChevronsRight, LogOut } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { Avatar } from '@/components/common/Avatar'
 import { BrandLogo } from '@/components/common/BrandLogo'
 import { RoleBadge } from '@/components/common/RoleBadge'
+import { visibleNav, type NavGroup } from '@/components/layout/nav'
+import { APP_NAME, COMPANY_NAME } from '@/constants/brand'
 import { useCurrentEmployee, usePermissions } from '@/data/authStore'
 import { cn } from '@/lib/cn'
 import { useAvatarUrl } from '@/lib/profile'
 import { signOut } from '@/lib/supabaseAuth'
 
-import { APP_NAME } from '@/constants/brand'
+const SIDEBAR_COLLAPSED_KEY = 'kpi-promax:sidebar-collapsed'
+const GROUPS: NavGroup[] = ['Utama', 'Kelola', 'Akun']
 
-const SIDEBAR_COLLAPSED_KEY = 'kpi-pro:sidebar-collapsed'
-
-// access: siapa yang melihat menu ini (route-nya juga dijaga, datanya RLS).
-// - editor   : Admin & HR/PM (RequireEditor)
-// - reviewer : Admin, HR/PM, Supervisor (RequireReviewer)
-// - assessed : yang punya dashboard KPI (semua kecuali Supervisor)
-type NavAccess = 'all' | 'editor' | 'reviewer' | 'assessed'
-const navItems: { label: string; to: string; icon: typeof LayoutGrid; access: NavAccess }[] = [
-  { label: 'Dashboard', to: '/dashboard', icon: LayoutGrid, access: 'assessed' },
-  { label: 'Laporan Harian', to: '/laporan-harian', icon: ClipboardList, access: 'all' },
-  { label: 'Konfirmasi Laporan', to: '/konfirmasi-laporan', icon: ClipboardCheck, access: 'reviewer' },
-  { label: 'Projects', to: '/projects', icon: FolderKanban, access: 'editor' },
-  { label: 'Karyawan', to: '/karyawan', icon: Users, access: 'editor' },
-  { label: 'KPI Karyawan', to: '/kpi', icon: BarChart3, access: 'editor' },
-  { label: 'Ranking', to: '/ranking', icon: Trophy, access: 'editor' },
-  { label: 'Kriteria KPI', to: '/kriteria', icon: Star, access: 'editor' },
-  { label: 'Profil Saya', to: '/profil', icon: UserCircle, access: 'all' },
-]
+function readCollapsed(): boolean {
+  try {
+    return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true'
+  } catch {
+    return false
+  }
+}
 
 interface SidebarProps {
   /** Status drawer versi mobile; di md ke atas nilainya diabaikan. */
@@ -52,20 +31,17 @@ interface SidebarProps {
 export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
   const navigate = useNavigate()
   const currentEmployee = useCurrentEmployee()
-  const { isEditor, isReviewer, isSupervisor } = usePermissions()
+  const perms = usePermissions()
   const photoUrl = useAvatarUrl(currentEmployee?.fotoPath)
-  const visibleNavItems = navItems.filter((item) => {
-    if (item.access === 'editor') return isEditor
-    if (item.access === 'reviewer') return isReviewer
-    if (item.access === 'assessed') return !isSupervisor
-    return true
-  })
-  const [collapsed, setCollapsed] = useState(() => {
-    return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true'
-  })
+  const items = visibleNav(perms)
+  const [collapsed, setCollapsed] = useState(readCollapsed)
 
   useEffect(() => {
-    localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(collapsed))
+    try {
+      localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(collapsed))
+    } catch {
+      // Storage diblokir: preferensi berlaku untuk sesi ini saja.
+    }
   }, [collapsed])
 
   async function handleLogout() {
@@ -74,90 +50,134 @@ export function Sidebar({ mobileOpen, onNavigate }: SidebarProps) {
     navigate('/login')
   }
 
-  // Di bawah breakpoint md, sidebar jadi drawer melayang: kalau tetap statis
-  // selebar 16rem, layar 375px cuma menyisakan ~7rem untuk konten. Drawer
-  // selalu tampil lebar penuh (tidak ikut mode ciut) supaya labelnya terbaca.
+  // Di bawah md sidebar jadi drawer melayang dan selalu lebar penuh (tidak
+  // ikut mode ciut) supaya labelnya terbaca.
+  const hideWhenCollapsed = collapsed && 'md:hidden'
+
   return (
     <aside
+      aria-label="Navigasi utama"
       className={cn(
-        'fixed inset-y-0 left-0 z-50 flex h-screen w-64 flex-col bg-sidebar text-sidebar-foreground',
-        'transition-transform duration-200 md:static md:z-auto md:translate-x-0 md:transition-[width]',
+        'fixed inset-y-0 left-0 z-50 flex h-dvh w-72 flex-col bg-sidebar text-sidebar-foreground shadow-overlay md:shadow-none',
+        'transition-[transform,width] duration-250 ease-out md:sticky md:top-0 md:z-auto md:translate-x-0',
         mobileOpen ? 'translate-x-0' : '-translate-x-full',
-        collapsed ? 'md:w-16' : 'md:w-64',
+        collapsed ? 'md:w-[4.5rem]' : 'md:w-64',
       )}
     >
-      <div className="flex h-16 items-center gap-2 px-4">
-        <BrandLogo variant="onDark" className="size-8" />
-        <span className={cn('text-sm font-bold leading-tight', collapsed && 'md:hidden')}>
-          {APP_NAME}
+      {/* Aksen gelombang halus di latar sidebar */}
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-40 w-full text-sidebar-active opacity-[0.07]"
+        viewBox="0 0 400 160"
+        preserveAspectRatio="none"
+      >
+        <path d="M0 60 Q 50 30 100 60 T 200 60 T 300 60 T 400 60 V160 H0Z" fill="currentColor" />
+        <path d="M0 100 Q 50 75 100 100 T 200 100 T 300 100 T 400 100 V160 H0Z" fill="currentColor" />
+      </svg>
+
+      <div className={cn('relative flex h-16 shrink-0 items-center gap-3 px-4', collapsed && 'md:justify-center md:px-0')}>
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] ring-1 ring-white/10">
+          <BrandLogo variant="onDark" className="size-7" />
         </span>
+        <div className={cn('min-w-0 leading-tight', hideWhenCollapsed)}>
+          <p className="truncate text-[15px] font-extrabold tracking-tight">{APP_NAME}</p>
+          <p className="truncate text-xs text-sidebar-muted">{COMPANY_NAME}</p>
+        </div>
       </div>
 
-      <nav className="flex flex-1 flex-col gap-1 px-2">
-        {visibleNavItems.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            onClick={onNavigate}
-            title={collapsed ? item.label : undefined}
-            className={({ isActive }) =>
-              cn(
-                'group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground/80 transition-colors hover:bg-white/10 hover:text-sidebar-foreground',
-                isActive && 'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground',
-              )
-            }
-          >
-            <item.icon className="size-5 shrink-0" />
-            <span className={cn(collapsed && 'md:hidden')}>{item.label}</span>
-          </NavLink>
-        ))}
+      <nav className="relative flex flex-1 flex-col gap-5 overflow-y-auto px-3 py-3">
+        {GROUPS.map((group) => {
+          const groupItems = items.filter((item) => item.group === group)
+          if (groupItems.length === 0) return null
+          return (
+            <div key={group}>
+              <p
+                className={cn(
+                  'mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-sidebar-muted/80',
+                  hideWhenCollapsed,
+                )}
+              >
+                {group}
+              </p>
+              <ul className="flex flex-col gap-0.5">
+                {groupItems.map((item) => (
+                  <li key={item.to}>
+                    <NavLink
+                      to={item.to}
+                      onClick={onNavigate}
+                      title={collapsed ? item.label : undefined}
+                      className={({ isActive }) =>
+                        cn(
+                          'group relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-sidebar-muted transition-colors duration-150',
+                          'hover:bg-sidebar-hover hover:text-sidebar-foreground',
+                          collapsed && 'md:justify-center md:px-0',
+                          isActive &&
+                            'bg-sidebar-active/[0.12] text-sidebar-foreground before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-sidebar-active hover:bg-sidebar-active/[0.16]',
+                        )
+                      }
+                    >
+                      {({ isActive }) => (
+                        <>
+                          <item.icon
+                            className={cn('size-[18px] shrink-0', isActive && 'text-sidebar-active')}
+                            aria-hidden="true"
+                          />
+                          <span className={cn('truncate', hideWhenCollapsed)}>{item.label}</span>
+                        </>
+                      )}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        })}
       </nav>
 
-      {currentEmployee && (
-        <div className="border-t border-white/10 p-2">
+      <div className="relative border-t border-sidebar-border p-3">
+        {currentEmployee && (
           <NavLink
             to="/profil"
             onClick={onNavigate}
-            title={collapsed ? 'Profil Saya' : undefined}
+            title={collapsed ? currentEmployee.nama : undefined}
             className={cn(
-              'flex items-center gap-2.5 rounded-lg p-1 transition-colors hover:bg-white/10',
-              collapsed && 'md:justify-center',
+              'mb-1 flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-sidebar-hover',
+              collapsed && 'md:justify-center md:p-1',
             )}
           >
-            <Avatar name={currentEmployee.nama} src={photoUrl} size="sm" />
-            <div className={cn('min-w-0', collapsed && 'md:hidden')}>
-              <p className="truncate text-sm font-medium text-sidebar-foreground">
-                {currentEmployee.nama}
-              </p>
-              <RoleBadge role={currentEmployee.role} className="mt-0.5" />
+            <Avatar name={currentEmployee.nama} src={photoUrl} size="sm" className="ring-2 ring-white/10" />
+            <div className={cn('min-w-0', hideWhenCollapsed)}>
+              <p className="truncate text-sm font-semibold text-sidebar-foreground">{currentEmployee.nama}</p>
+              <RoleBadge role={currentEmployee.role} className="mt-0.5 bg-white/[0.08] text-sidebar-foreground ring-white/10" />
             </div>
           </NavLink>
+        )}
+
+        <div className={cn('flex gap-1', collapsed && 'md:flex-col')}>
+          <button
+            type="button"
+            onClick={handleLogout}
+            title={collapsed ? 'Keluar' : undefined}
+            aria-label={collapsed ? 'Keluar' : undefined}
+            className="flex h-10 flex-1 items-center gap-3 rounded-lg px-3 text-sm font-medium text-sidebar-muted transition-colors hover:bg-sidebar-hover hover:text-sidebar-foreground md:justify-start"
+          >
+            <LogOut className="size-[18px] shrink-0" aria-hidden="true" />
+            <span className={cn(hideWhenCollapsed)}>Keluar</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setCollapsed((prev) => !prev)}
+            aria-label={collapsed ? 'Perluas sidebar' : 'Ciutkan sidebar'}
+            title={collapsed ? 'Perluas sidebar' : 'Ciutkan sidebar'}
+            className="hidden size-10 shrink-0 items-center justify-center rounded-lg text-sidebar-muted transition-colors hover:bg-sidebar-hover hover:text-sidebar-foreground md:inline-flex"
+          >
+            {collapsed ? (
+              <ChevronsRight className="size-[18px]" aria-hidden="true" />
+            ) : (
+              <ChevronsLeft className="size-[18px]" aria-hidden="true" />
+            )}
+          </button>
         </div>
-      )}
-
-      <div className="border-t border-white/10 p-2">
-        <button
-          type="button"
-          onClick={handleLogout}
-          title={collapsed ? 'Keluar' : undefined}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground/80 transition-colors hover:bg-white/10 hover:text-sidebar-foreground"
-        >
-          <LogOut className="size-5 shrink-0" />
-          <span className={cn(collapsed && 'md:hidden')}>Keluar</span>
-        </button>
-      </div>
-
-      {/* Tombol ciutkan hanya relevan untuk sidebar statis di desktop. */}
-      <div className="hidden border-t border-white/10 p-2 md:block">
-        <button
-          type="button"
-          onClick={() => setCollapsed((prev) => !prev)}
-          className="flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm text-sidebar-foreground/80 transition-colors hover:bg-white/10 hover:text-sidebar-foreground"
-          aria-label={collapsed ? 'Perluas sidebar' : 'Ciutkan sidebar'}
-        >
-          {collapsed ? <ChevronRight className="size-5" /> : <ChevronLeft className="size-5" />}
-          {!collapsed && <span>Ciutkan</span>}
-        </button>
       </div>
     </aside>
   )

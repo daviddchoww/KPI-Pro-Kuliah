@@ -1,4 +1,5 @@
 import { AlertTriangle } from 'lucide-react'
+import { badgeClass } from '@/components/ui/badge'
 import type { Project } from '@/data/types'
 import { cn } from '@/lib/cn'
 import { getDeadlineState } from '@/lib/deadline'
@@ -15,13 +16,8 @@ interface OverdueBadgeProps {
 export function OverdueBadge({ project, className }: OverdueBadgeProps) {
   if (getDeadlineState(project.deadline, project.status) !== 'overdue') return null
   return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1 rounded-full bg-deadline/10 px-2.5 py-0.5 text-xs font-medium text-deadline',
-        className,
-      )}
-    >
-      <AlertTriangle className="size-3" />
+    <span className={cn(badgeClass, 'bg-deadline/10 text-deadline ring-deadline/25', className)}>
+      <AlertTriangle className="size-3.5" aria-hidden="true" />
       Terlambat
     </span>
   )

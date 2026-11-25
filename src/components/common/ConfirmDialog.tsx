@@ -1,6 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog';
-import { cn } from '@/lib/cn';
+import { AlertTriangle, HelpCircle } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button-variants';
+import { cn } from '@/lib/cn';
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -23,23 +24,27 @@ export function ConfirmDialog({
   destructive = true,
   onConfirm,
 }: ConfirmDialogProps) {
+  const Icon = destructive ? AlertTriangle : HelpCircle;
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-xl bg-surface p-6 shadow-lg focus:outline-none">
-          <Dialog.Title className="text-base font-semibold text-foreground">{title}</Dialog.Title>
-          {description && (
-            <Dialog.Description className="mt-2 text-sm text-muted-foreground">
-              {description}
-            </Dialog.Description>
-          )}
-          <div className="mt-6 flex justify-end gap-2">
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-[2px] data-[state=open]:animate-fade-in" />
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-border bg-popover p-6 shadow-overlay focus:outline-none data-[state=open]:animate-pop-in">
+          <span
+            className={cn(
+              'mb-4 flex size-11 items-center justify-center rounded-full',
+              destructive ? 'bg-destructive/10 text-destructive' : 'bg-primary/10 text-primary',
+            )}
+          >
+            <Icon className="size-5" aria-hidden="true" />
+          </span>
+          <Dialog.Title className="text-lg font-bold tracking-tight text-foreground">{title}</Dialog.Title>
+          <Dialog.Description className={cn('mt-2 text-sm leading-relaxed text-muted-foreground', !description && 'sr-only')}>
+            {description ?? title}
+          </Dialog.Description>
+          <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Dialog.Close asChild>
-              <button
-                type="button"
-                className={buttonVariants({ variant: 'outline' })}
-              >
+              <button type="button" className={buttonVariants({ variant: 'outline' })}>
                 {cancelLabel}
               </button>
             </Dialog.Close>
@@ -49,10 +54,7 @@ export function ConfirmDialog({
                 onConfirm();
                 onOpenChange(false);
               }}
-              className={cn(
-                'rounded-md px-4 py-2 text-sm font-medium text-white',
-                destructive ? 'bg-destructive hover:bg-destructive/90' : 'bg-primary hover:bg-primary/90',
-              )}
+              className={buttonVariants({ variant: destructive ? 'destructive' : 'primary' })}
             >
               {confirmLabel}
             </button>

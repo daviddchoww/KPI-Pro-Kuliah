@@ -1,15 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { BrandLogo } from '@/components/common/BrandLogo'
-import { APP_NAME } from '@/constants/brand'
+import { AlertCircle, ArrowRight } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { z } from 'zod'
+import { AuthShell } from '@/components/layout/AuthShell'
+import { Button } from '@/components/ui/button'
+import { fieldErrorClass, inputClass, labelClass } from '@/components/ui/field'
+import { PasswordInput } from '@/components/ui/password-input'
 import { useAuthStore } from '@/data/authStore'
 import { signIn } from '@/lib/supabaseAuth'
-import { inputClass } from '@/components/ui/field'
-import { buttonVariants } from '@/components/ui/button-variants'
-import { cn } from '@/lib/cn'
 
 const loginSchema = z.object({
   email: z.string().trim().min(1, 'Email wajib diisi').email('Format email tidak valid'),
@@ -44,65 +44,74 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <div className="w-full max-w-sm rounded-xl border border-border bg-surface p-6 shadow-sm">
-        <div className="mb-6 flex items-center gap-3">
-          <BrandLogo className="size-12" />
-          <span className="text-lg font-bold leading-tight text-foreground">{APP_NAME}</span>
+    <AuthShell>
+      <h1 className="text-3xl font-extrabold tracking-tight text-foreground">Selamat datang</h1>
+      <p className="mt-2 text-sm text-muted-foreground">Masuk ke akun Anda untuk melanjutkan.</p>
+
+      <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-5" noValidate>
+        <div>
+          <label htmlFor="login-email" className={labelClass}>
+            Email
+          </label>
+          <input
+            id="login-email"
+            type="email"
+            autoComplete="email"
+            placeholder="nama@perusahaan.com"
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? 'login-email-error' : undefined}
+            {...register('email')}
+            className={inputClass}
+          />
+          {errors.email && (
+            <p id="login-email-error" className={fieldErrorClass}>
+              <AlertCircle className="size-3.5" aria-hidden="true" />
+              {errors.email.message}
+            </p>
+          )}
         </div>
 
-        <h1 className="text-xl font-bold text-foreground">Masuk</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Masuk ke akun Anda untuk melanjutkan.</p>
+        <div>
+          <label htmlFor="login-password" className={labelClass}>
+            Password
+          </label>
+          <PasswordInput
+            id="login-password"
+            autoComplete="current-password"
+            aria-invalid={Boolean(errors.password)}
+            aria-describedby={errors.password ? 'login-password-error' : undefined}
+            {...register('password')}
+          />
+          {errors.password && (
+            <p id="login-password-error" className={fieldErrorClass}>
+              <AlertCircle className="size-3.5" aria-hidden="true" />
+              {errors.password.message}
+            </p>
+          )}
+        </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
-          <div>
-            <label htmlFor="login-email" className="text-sm font-medium text-foreground">
-              Email
-            </label>
-            <input
-              id="login-email"
-              type="email"
-              autoComplete="email"
-              {...register('email')}
-              className={inputClass}
-            />
-            {errors.email && <p className="mt-1 text-xs text-destructive">{errors.email.message}</p>}
-          </div>
-
-          <div>
-            <label htmlFor="login-password" className="text-sm font-medium text-foreground">
-              Password
-            </label>
-            <input
-              id="login-password"
-              type="password"
-              autoComplete="current-password"
-              {...register('password')}
-              className={inputClass}
-            />
-            {errors.password && (
-              <p className="mt-1 text-xs text-destructive">{errors.password.message}</p>
-            )}
-          </div>
-
-          {formError && <p className="text-sm text-destructive">{formError}</p>}
-
-          <button
-            type="submit"
-            disabled={submitting}
-            className={cn(buttonVariants(), 'w-full')}
+        {formError && (
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-sm text-destructive"
           >
-            {submitting ? 'Memproses…' : 'Masuk'}
-          </button>
-        </form>
+            <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            {formError}
+          </div>
+        )}
 
-        <p className="mt-4 text-center text-sm text-muted-foreground">
-          Belum punya akun?{' '}
-          <Link to="/signup" className="font-medium text-primary hover:underline">
-            Daftar
-          </Link>
-        </p>
-      </div>
-    </div>
+        <Button type="submit" size="lg" loading={submitting} className="w-full">
+          {submitting ? 'Memproses…' : 'Masuk'}
+          {!submitting && <ArrowRight aria-hidden="true" />}
+        </Button>
+      </form>
+
+      <p className="mt-8 text-center text-sm text-muted-foreground">
+        Belum punya akun?{' '}
+        <Link to="/signup" className="font-semibold text-primary underline-offset-4 hover:underline">
+          Daftar sekarang
+        </Link>
+      </p>
+    </AuthShell>
   )
 }
