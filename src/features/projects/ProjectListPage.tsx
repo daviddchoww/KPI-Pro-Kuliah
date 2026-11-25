@@ -8,6 +8,7 @@ import { usePermissions } from '@/data/authStore'
 import { useProjects } from '@/data/repositories/projects'
 import type { ProjectStatus } from '@/data/types'
 import { ProjectCard } from '@/features/projects/ProjectCard'
+import { metricsOrEmpty, useAllProjectMetrics, useRefreshPhaseScores } from '@/data/repositories/phases'
 import { ProjectFormDialog } from '@/features/projects/ProjectFormDialog'
 import { inlineInputClass } from '@/components/ui/field'
 import { cn } from '@/lib/cn'
@@ -17,6 +18,8 @@ type StatusFilter = 'All' | ProjectStatus
 export function ProjectListPage() {
   const projects = useProjects()
   const { isEditor } = usePermissions()
+  const metrics = useAllProjectMetrics()
+  useRefreshPhaseScores(isEditor)
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('All')
   const [formOpen, setFormOpen] = useState(false)
@@ -69,7 +72,7 @@ export function ProjectListPage() {
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {filtered.map((project) => (
-            <ProjectCard key={project.id} project={project} />
+            <ProjectCard key={project.id} project={project} metrics={metricsOrEmpty(metrics, project.id)} />
           ))}
         </div>
       )}

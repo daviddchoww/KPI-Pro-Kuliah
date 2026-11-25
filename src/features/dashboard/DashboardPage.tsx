@@ -18,7 +18,9 @@ import { OverdueBadge } from '@/components/common/OverdueBadge'
 import { ProgressBar } from '@/components/common/ProgressBar'
 import { RatingBadge } from '@/components/common/RatingBadge'
 import { StatCard } from '@/components/common/StatCard'
+import { ScoreBadge } from '@/components/common/ScoreBadge'
 import { StatusBadge } from '@/components/common/StatusBadge'
+import { metricsOrEmpty, useAllProjectMetrics, useRefreshPhaseScores } from '@/data/repositories/phases'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { PROJECT_STATUSES } from '@/constants/statuses'
 import { useCurrentEmployee, usePermissions } from '@/data/authStore'
@@ -43,6 +45,8 @@ function EditorDashboard() {
   const currentEmployee = useCurrentEmployee()
   const projects = useProjects()
   const employees = useEmployees()
+  const projectMetrics = useAllProjectMetrics()
+  useRefreshPhaseScores()
   // Admin & HR/PM tidak dinilai KPI (migrations/0016): statistik KPI hanya
   // menghitung karyawan ber-role employee.
   const assessedEmployees = employees.filter((e) => e.role === 'employee')
@@ -222,12 +226,13 @@ function EditorDashboard() {
                     </p>
                   </div>
                   <div className="flex items-center gap-3 sm:w-52">
-                    <ProgressBar value={project.completionRate} className="flex-1" label={`Progress ${project.nama}`} />
+                    <ProgressBar value={metricsOrEmpty(projectMetrics, project.id).completion} className="flex-1" label={`Progress ${project.nama}`} />
                     <span className="tabular w-10 shrink-0 text-right text-xs font-bold text-foreground">
-                      {project.completionRate}%
+                      {metricsOrEmpty(projectMetrics, project.id).completion}%
                     </span>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 sm:w-52 sm:justify-end">
+                    <ScoreBadge value={metricsOrEmpty(projectMetrics, project.id).nilai} emptyLabel="" />
                     <OverdueBadge project={project} />
                     <StatusBadge status={project.status} />
                   </div>

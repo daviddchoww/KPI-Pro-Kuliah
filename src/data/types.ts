@@ -64,6 +64,10 @@ export interface ProjectPhase {
   deadline: string | null;
   status: PhaseStatus;           // default 'Not Started'
   progress: number;              // 0-100, default 0
+  /** Rata-rata nilai laporan harian terkonfirmasi (dihitung database, 0019); null = belum dinilai. */
+  nilai: number | null;
+  /** Jumlah laporan terkonfirmasi yang membentuk `nilai`. */
+  jumlahLaporanDinilai: number;
 }
 
 export interface ManHourEntry {
@@ -167,6 +171,7 @@ export interface DailyReport {
   penanggungJawabNama?: string | null;
   status: DailyReportStatus;
   bonusPoint: number;               // 0-30, diisi penanggung jawab
+  nilai: number | null;             // 0-100, wajib saat Dikonfirmasi (0019)
   catatanPj: string;
   dikonfirmasiPada: string | null;
   createdAt: string;

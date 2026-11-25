@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CriteriaScore } from '@/data/types';
-import { averageScore, computePhaseProgress, computeTotalScore, getRating } from './scoring';
+import { averageScore, computePhaseProgress, computeProjectScore, computeTotalScore, getRating } from './scoring';
 
 function score(nilai: number): CriteriaScore {
   return { criteriaId: crypto.randomUUID(), nilai, catatan: '' };
@@ -61,5 +61,29 @@ describe('computePhaseProgress', () => {
 
   it('mengembalikan 0 jika total bobot 0', () => {
     expect(computePhaseProgress([])).toBe(0);
+  });
+});
+
+describe('computeProjectScore', () => {
+  it('rata-rata biasa dari tahapan yang sudah bernilai (tanpa bobot)', () => {
+    const phases = [
+      { bobot: 70, nilai: 90 },
+      { bobot: 30, nilai: 70 },
+    ];
+    expect(computeProjectScore(phases)).toBe(80);
+  });
+
+  it('tahapan yang belum bernilai tidak dihitung', () => {
+    const phases = [
+      { bobot: 40, nilai: 88 },
+      { bobot: 40, nilai: null },
+      { bobot: 20, nilai: 72 },
+    ];
+    expect(computeProjectScore(phases)).toBe(80);
+  });
+
+  it('null bila belum ada tahapan bernilai', () => {
+    expect(computeProjectScore([])).toBeNull();
+    expect(computeProjectScore([{ nilai: null }])).toBeNull();
   });
 });

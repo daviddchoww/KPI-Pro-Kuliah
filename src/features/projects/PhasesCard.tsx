@@ -15,6 +15,7 @@ import { formatDate } from '@/lib/format'
 import { computePhaseProgress } from '@/lib/scoring'
 import { inputClass } from '@/components/ui/field'
 import { buttonVariants } from '@/components/ui/button-variants'
+import { ScoreBadge } from '@/components/common/ScoreBadge'
 
 const PHASE_STATUS_STYLES: Record<PhaseStatus, string> = {
   'Not Started': 'bg-muted text-muted-foreground',
@@ -338,10 +339,11 @@ export function PhasesCard({ project }: PhasesCardProps) {
                   <span className="shrink-0 text-sm font-medium text-foreground">{phase.progress}%</span>
                 </div>
 
-                <div className="mt-3 grid grid-cols-3 gap-2 text-xs text-muted-foreground">
-                  <span>Quality: {project.qualityScore}</span>
-                  <span>Team: {project.teamPerformance}</span>
-                  <span>Issue: {project.issueHandling}</span>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                  <ScoreBadge label="Nilai tahapan" value={phase.nilai} />
+                  <span>
+                    {phase.jumlahLaporanDinilai ?? 0} laporan dinilai · rata-rata laporan harian terkonfirmasi
+                  </span>
                 </div>
               </div>
             )

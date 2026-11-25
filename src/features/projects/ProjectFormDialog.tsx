@@ -3,7 +3,7 @@ import { format } from 'date-fns';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { ScoreSlider } from '@/components/common/ScoreSlider';
+import { Gauge } from 'lucide-react';
 import { Dialog } from '@/components/ui/dialog';
 import { PROJECT_STATUSES } from '@/constants/statuses';
 import { assignEmployee } from '@/data/repositories/assignments';
@@ -21,6 +21,8 @@ const projectSchema = z.object({
   tanggalMulai: z.string(),
   tanggalSelesai: z.string(),
   deadline: z.string(),
+  // Kolom lama: tidak diinput lagi sejak 0019 (nilai project otomatis);
+  // tidak ditampilkan dan dipertahankan apa adanya saat edit.
   qualityScore: z.number().min(0).max(100),
   teamPerformance: z.number().min(0).max(100),
   issueHandling: z.number().min(0).max(100),
@@ -101,10 +103,6 @@ export function ProjectFormDialog({ open, onOpenChange, project }: ProjectFormDi
     );
   }, [open, project, reset]);
 
-  const qualityScore = watch('qualityScore');
-  const teamPerformance = watch('teamPerformance');
-  const issueHandling = watch('issueHandling');
-  const completionRate = watch('completionRate');
   const memberIds = watch('memberIds');
 
   function toggleMember(employeeId: string) {
@@ -257,21 +255,14 @@ export function ProjectFormDialog({ open, onOpenChange, project }: ProjectFormDi
           </div>
         </div>
 
-        <div className="space-y-3 rounded-lg border border-border p-3">
-          <p className="text-sm font-medium text-foreground">Metrik Project</p>
-          <ScoreSlider label="Quality Score" value={qualityScore} onChange={(v) => setValue('qualityScore', v)} />
-          <ScoreSlider
-            label="Team Performance"
-            value={teamPerformance}
-            onChange={(v) => setValue('teamPerformance', v)}
-          />
-          <ScoreSlider label="Issue Handling" value={issueHandling} onChange={(v) => setValue('issueHandling', v)} />
-          <ScoreSlider
-            label="Completion Rate"
-            value={completionRate}
-            onChange={(v) => setValue('completionRate', v)}
-          />
-        </div>
+        <p className="flex items-start gap-2 rounded-lg border border-primary/20 bg-primary/5 p-3 text-xs leading-relaxed text-muted-foreground">
+          <Gauge className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+          <span>
+            <span className="font-semibold text-foreground">Nilai project dihitung otomatis</span> dari rata-rata nilai
+            tahapan, dan nilai tahapan dari rata-rata nilai laporan harian yang dikonfirmasi penanggung jawab.
+            Completion Rate mengikuti progress tahapan.
+          </span>
+        </p>
 
         {isEdit ? (
           <p className="rounded-lg border border-dashed border-border p-3 text-xs text-muted-foreground">

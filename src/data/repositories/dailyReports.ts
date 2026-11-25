@@ -165,6 +165,8 @@ export const MAX_BONUS_POINT = 30
 export interface ReviewDecision {
   status: Exclude<DailyReportStatus, 'Menunggu'> | 'Menunggu'
   bonusPoint: number
+  /** Wajib (0-100) bila status Dikonfirmasi; diabaikan untuk keputusan lain. */
+  nilai: number | null
   catatanPj: string
 }
 
@@ -178,9 +180,12 @@ export async function reviewReports(ids: string[], decision: ReviewDecision): Pr
   const bonus = decision.status === 'Dikonfirmasi'
     ? Math.min(MAX_BONUS_POINT, Math.max(0, Math.round(decision.bonusPoint)))
     : 0
+  const nilai = decision.status === 'Dikonfirmasi' && decision.nilai !== null
+    ? Math.min(100, Math.max(0, Math.round(decision.nilai)))
+    : null
   const { data, error } = await supabase
     .from('daily_reports')
-    .update({ status: decision.status, bonus_point: bonus, catatan_pj: decision.catatanPj.trim() })
+    .update({ status: decision.status, bonus_point: bonus, nilai, catatan_pj: decision.catatanPj.trim() })
     .in('id', ids)
     .select('id')
   if (error) return fail(error)

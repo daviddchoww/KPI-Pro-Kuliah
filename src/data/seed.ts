@@ -150,6 +150,8 @@ function buildPhases(): ProjectPhase[] {
       deadline: '2025-04-30',
       status: 'In Progress',
       progress: 70,
+      nilai: null,
+      jumlahLaporanDinilai: 0,
     },
     {
       id: 'b2222222-2222-4222-8222-222222222222',
@@ -160,6 +162,8 @@ function buildPhases(): ProjectPhase[] {
       deadline: '2025-05-15',
       status: 'In Progress',
       progress: 50,
+      nilai: null,
+      jumlahLaporanDinilai: 0,
     },
     {
       id: 'b3333333-3333-4333-8333-333333333333',
@@ -170,6 +174,8 @@ function buildPhases(): ProjectPhase[] {
       deadline: '2025-06-15',
       status: 'Not Started',
       progress: 0,
+      nilai: null,
+      jumlahLaporanDinilai: 0,
     },
   ];
 }

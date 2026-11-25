@@ -35,6 +35,9 @@ declare
   t_total int;
   req_id uuid;
   report_id uuid;
+  report2_id uuid;
+  ph_nilai numeric;
+  ph_jml int;
   crit jsonb;
 begin
   -- ------------------------------------------------------------ setup
@@ -188,6 +191,9 @@ begin
     values (p_ecom, ph_fe, e_budi, 'QC: implementasi halaman katalog', 'Selesai 80%', e_andi)
     returning id into report_id;
     rep := rep || '✅ [Karyawan] Mengisi laporan harian (PJ = Supervisor)' || E'\n';
+    insert into public.daily_reports (project_id, phase_id, employee_id, pekerjaan, target, penanggung_jawab_id)
+    values (p_ecom, ph_fe, e_budi, 'QC: laporan kedua', 'Selesai', e_andi)
+    returning id into report2_id;
   exception when others then
     rep := rep || '❌ [Karyawan] Gagal mengisi laporan harian: ' || sqlerrm || E'\n';
   end;
@@ -232,15 +238,55 @@ begin
   rep := rep || case when n = 1 then '✅' else '❌' end || ' [Supervisor] Melihat laporan yang memilih dirinya sebagai PJ' || E'\n';
   begin
     update public.daily_reports set status = 'Dikonfirmasi', bonus_point = 20 where id = report_id;
+    rep := rep || '❌ [Supervisor] Bisa mengonfirmasi tanpa mengisi nilai' || E'\n';
+  exception when others then
+    rep := rep || '✅ [Supervisor] Konfirmasi tanpa nilai ditolak: ' || sqlerrm || E'\n';
+  end;
+  begin
+    update public.daily_reports set status = 'Dikonfirmasi', bonus_point = 20, nilai = 90 where id = report_id;
     get diagnostics n = row_count;
-    rep := rep || case when n = 1 then '✅' else '❌' end || ' [Supervisor] Mengonfirmasi laporan + bonus 20 point' || E'\n';
+    rep := rep || case when n = 1 then '✅' else '❌' end || ' [Supervisor] Mengonfirmasi laporan: nilai 90 + bonus 20 point' || E'\n';
   exception when others then
     rep := rep || '❌ [Supervisor] Gagal mengonfirmasi: ' || sqlerrm || E'\n';
   end;
+  begin
+    update public.daily_reports set status = 'Dikonfirmasi', nilai = 70 where id = report2_id;
+  exception when others then
+    rep := rep || '❌ [Supervisor] Gagal mengonfirmasi laporan kedua: ' || sqlerrm || E'\n';
+  end;
+
+  execute 'reset role';
+  select nilai, jumlah_laporan_dinilai into ph_nilai, ph_jml from public.project_phases where id = ph_fe;
+  rep := rep || case when ph_nilai = 80.0 and ph_jml = 2 then '✅' else '❌' end
+    || format(' [Otomatis] Nilai tahapan = rata-rata laporan (90 & 70 -> %s, %s laporan)', ph_nilai, ph_jml) || E'\n';
+
+  perform set_config('request.jwt.claims', json_build_object('sub', u_spv, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  update public.daily_reports set status = 'Ditolak', catatan_pj = 'QC: ulangi' where id = report2_id;
+  execute 'reset role';
+  select nilai, jumlah_laporan_dinilai into ph_nilai, ph_jml from public.project_phases where id = ph_fe;
+  rep := rep || case when ph_nilai = 90.0 and ph_jml = 1 then '✅' else '❌' end
+    || format(' [Otomatis] Laporan ditolak keluar dari rata-rata (-> %s, %s laporan)', ph_nilai, ph_jml) || E'\n';
+  select count(*) into n from public.daily_reports where id = report2_id and nilai is null;
+  rep := rep || case when n = 1 then '✅' else '❌' end || ' [Otomatis] Nilai laporan ditolak dikosongkan' || E'\n';
+
+  perform set_config('request.jwt.claims', json_build_object('sub', u_hr, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  update public.project_phases set nilai = 10, jumlah_laporan_dinilai = 99 where id = ph_fe;
+  execute 'reset role';
+  select nilai, jumlah_laporan_dinilai into ph_nilai, ph_jml from public.project_phases where id = ph_fe;
+  rep := rep || case when ph_nilai = 90.0 and ph_jml = 1 then '✅' else '❌' end
+    || ' [HR/PM] Tidak bisa mengubah nilai tahapan secara manual' || E'\n';
 
   execute 'reset role';
   perform set_config('request.jwt.claims', json_build_object('sub', u_emp, 'role', 'authenticated')::text, true);
   execute 'set local role authenticated';
+  begin
+    update public.daily_reports set nilai = 100 where id = report_id;
+    rep := rep || '❌ [Karyawan] Bisa mengubah nilai laporannya sendiri' || E'\n';
+  exception when others then
+    rep := rep || '✅ [Karyawan] Ditolak mengubah nilai laporannya: ' || sqlerrm || E'\n';
+  end;
   begin
     update public.daily_reports set pekerjaan = 'QC: diubah setelah dikonfirmasi' where id = report_id;
     rep := rep || '❌ [Karyawan] Bisa mengubah laporan yang sudah dikonfirmasi' || E'\n';

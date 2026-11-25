@@ -1,4 +1,4 @@
-import { ArrowLeft, CheckCircle, Star, Trash2, Users, Zap } from 'lucide-react'
+import { ArrowLeft, CheckCircle, ClipboardCheck, Gauge, Layers, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { AuditLogCard } from '@/components/common/AuditLogCard'
@@ -17,7 +17,9 @@ import { PhasesCard } from '@/features/projects/PhasesCard'
 import { ProjectFormDialog } from '@/features/projects/ProjectFormDialog'
 import { TeamCard } from '@/features/projects/TeamCard'
 import { DEADLINE_TEXT_CLASS, getDeadlineState } from '@/lib/deadline'
-import { formatDate } from '@/lib/format'
+import { formatDate, formatScore } from '@/lib/format'
+import { getRating } from '@/lib/scoring'
+import { useProjectMetrics, useRefreshPhaseScores } from '@/data/repositories/phases'
 
 export function ProjectDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -27,6 +29,9 @@ export function ProjectDetailPage() {
   const { isEditor } = usePermissions()
   const [editOpen, setEditOpen] = useState(false)
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
+  const metrics = useProjectMetrics(id)
+  // Nilai tahapan dihitung database saat laporan dikonfirmasi: ambil yang terbaru.
+  useRefreshPhaseScores(isEditor)
 
   if (!project) {
     return <EmptyState title="Project tidak ditemukan" />
@@ -76,28 +81,34 @@ export function ProjectDetailPage() {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
-          label="Quality Score"
-          value={project.qualityScore}
-          icon={Star}
-          progress={project.qualityScore}
-        />
-        <StatCard
-          label="Team Performance"
-          value={project.teamPerformance}
-          icon={Users}
-          progress={project.teamPerformance}
-        />
-        <StatCard
-          label="Issue Handling"
-          value={project.issueHandling}
-          icon={Zap}
-          progress={project.issueHandling}
+          label="Nilai Project (otomatis)"
+          value={metrics.nilai === null ? '–' : formatScore(metrics.nilai)}
+          subtitle={metrics.nilai === null ? 'Belum ada laporan bernilai' : getRating(metrics.nilai)}
+          icon={Gauge}
+          tone={metrics.nilai === null ? 'primary' : metrics.nilai >= 90 ? 'accent' : metrics.nilai >= 70 ? 'info' : 'danger'}
+          progress={metrics.nilai ?? undefined}
         />
         <StatCard
           label="Completion Rate"
-          value={`${project.completionRate}%`}
+          value={`${metrics.completion}%`}
+          subtitle="Otomatis dari progress tahapan"
           icon={CheckCircle}
-          progress={project.completionRate}
+          tone="success"
+          progress={metrics.completion}
+        />
+        <StatCard
+          label="Tahapan Dinilai"
+          value={`${metrics.tahapanDinilai}/${metrics.totalTahapan}`}
+          subtitle="Rata-rata biasa antar tahapan"
+          icon={Layers}
+          tone="violet"
+        />
+        <StatCard
+          label="Laporan Dinilai"
+          value={metrics.laporanDinilai}
+          subtitle="Laporan harian terkonfirmasi"
+          icon={ClipboardCheck}
+          tone="info"
         />
       </div>
 

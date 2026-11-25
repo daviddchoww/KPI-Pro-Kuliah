@@ -130,6 +130,9 @@ interface ProjectPhaseRow {
   deadline: string | null
   status: ProjectPhase['status']
   progress: number
+  /** Hanya dibaca: dihitung trigger database (0019), tidak pernah dikirim app. */
+  nilai?: number | string | null
+  jumlah_laporan_dinilai?: number
 }
 
 export function phaseFromRow(row: ProjectPhaseRow): ProjectPhase {
@@ -142,6 +145,8 @@ export function phaseFromRow(row: ProjectPhaseRow): ProjectPhase {
     deadline: row.deadline,
     status: row.status,
     progress: row.progress,
+    nilai: row.nilai === null || row.nilai === undefined ? null : Number(row.nilai),
+    jumlahLaporanDinilai: Number(row.jumlah_laporan_dinilai ?? 0),
   }
 }
 
@@ -393,6 +398,7 @@ export interface DailyReportRow {
   penanggung_jawab_nama?: string | null
   status: DailyReport['status']
   bonus_point: number
+  nilai?: number | null
   catatan_pj: string | null
   dikonfirmasi_pada: string | null
   created_at: string
@@ -414,6 +420,7 @@ export function dailyReportFromRow(row: DailyReportRow): DailyReport {
     penanggungJawabNama: row.penanggung_jawab_nama,
     status: row.status,
     bonusPoint: Number(row.bonus_point ?? 0),
+    nilai: row.nilai === null || row.nilai === undefined ? null : Number(row.nilai),
     catatanPj: row.catatan_pj ?? '',
     dikonfirmasiPada: row.dikonfirmasi_pada,
     createdAt: row.created_at,

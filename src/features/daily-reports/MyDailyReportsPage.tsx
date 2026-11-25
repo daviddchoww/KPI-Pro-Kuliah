@@ -17,6 +17,7 @@ import {
 } from '@/data/repositories/dailyReports'
 import type { DailyReport } from '@/data/types'
 import { formatDate } from '@/lib/format'
+import { ScoreBadge } from '@/components/common/ScoreBadge'
 import {
   BonusBadge,
   INPUT_CLASS,
@@ -389,6 +390,7 @@ function ReportItem({
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           <ReportStatusBadge status={report.status} />
+          {report.status === 'Dikonfirmasi' && <ScoreBadge value={report.nilai} emptyLabel='' />}
           <BonusBadge value={report.bonusPoint} />
         </div>
       </div>

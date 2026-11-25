@@ -15,12 +15,15 @@ import { useProjects } from '@/data/repositories/projects'
 import { EmployeeFormDialog } from '@/features/employees/EmployeeFormDialog'
 import { formatDate, formatScore } from '@/lib/format'
 import { useAvatarUrl } from '@/lib/profile'
+import { ScoreBadge } from '@/components/common/ScoreBadge'
+import { metricsOrEmpty, useAllProjectMetrics } from '@/data/repositories/phases'
 
 export function EmployeeDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const employee = useEmployee(id)
   const avgScore = useEmployeeAverageScore(id)
+  const projectMetrics = useAllProjectMetrics()
   const assessments = useAssessmentsByEmployee(id)
   const projects = useProjects()
   const { isEditor, isAdmin } = usePermissions()
@@ -231,11 +234,12 @@ export function EmployeeDetailPage() {
                 <Link key={p.id} to={`/projects/${p.id}`} className="block">
                   <div className="flex items-center justify-between gap-3">
                     <p className="truncate text-sm font-medium text-foreground">{p.nama}</p>
-                    <span className="text-xs font-medium text-muted-foreground">
-                      {p.completionRate}%
+                    <span className="flex shrink-0 items-center gap-2 text-xs font-medium text-muted-foreground">
+                      <ScoreBadge value={metricsOrEmpty(projectMetrics, p.id).nilai} emptyLabel="" />
+                      {metricsOrEmpty(projectMetrics, p.id).completion}%
                     </span>
                   </div>
-                  <ProgressBar value={p.completionRate} className="mt-1.5" />
+                  <ProgressBar value={metricsOrEmpty(projectMetrics, p.id).completion} className="mt-1.5" />
                 </Link>
               ))}
             </div>

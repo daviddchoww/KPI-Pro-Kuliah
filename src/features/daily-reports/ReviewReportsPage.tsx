@@ -2,6 +2,7 @@ import { Check, ClipboardCheck, RotateCcw, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { DataCard } from '@/components/common/DataCard'
 import { EmptyState } from '@/components/common/EmptyState'
+import { ScoreBadge } from '@/components/common/ScoreBadge'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Dialog } from '@/components/ui/dialog'
 import { inlineInputClass } from '@/components/ui/field'
@@ -17,6 +18,7 @@ import {
 import type { DailyReport, DailyReportStatus } from '@/data/types'
 import { cn } from '@/lib/cn'
 import { formatDate } from '@/lib/format'
+import { ScoreInput } from '@/features/daily-reports/ScoreInput'
 import {
   BonusBadge,
   TEXTAREA_CLASS,
@@ -110,7 +112,7 @@ export function ReviewReportsPage() {
     <>
       <PageHeader
         title="Konfirmasi Laporan Harian"
-        subtitle="Laporan karyawan yang memilih Anda sebagai penanggung jawab. Konfirmasi sebelum jam pulang, dan beri bonus point (1–30) untuk pekerjaan tersulit."
+        subtitle="Laporan karyawan yang memilih Anda sebagai penanggung jawab. Konfirmasi sebelum jam pulang, beri nilai 0–100 (dirata-rata jadi nilai tahapan & project), dan bonus point (1–30) untuk pekerjaan tersulit."
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -221,6 +223,7 @@ export function ReviewReportsPage() {
                       {formatDate(r.tanggal)} · {r.projectNama} · {r.phaseNama ?? 'Tahapan dihapus'}
                     </span>
                     <ReportStatusBadge status={r.status} />
+                    {r.status === 'Dikonfirmasi' && <ScoreBadge value={r.nilai} emptyLabel='' />}
                     <BonusBadge value={r.bonusPoint} />
                   </div>
                   <p className="mt-1 whitespace-pre-line text-sm text-foreground">{r.pekerjaan}</p>
@@ -264,7 +267,7 @@ export function ReviewReportsPage() {
                       className={cn(SECONDARY_BUTTON, 'px-3 py-1.5 text-xs')}
                     >
                       <RotateCcw className="size-3.5" />
-                      {r.status === 'Dikonfirmasi' ? 'Ubah bonus' : 'Batalkan penolakan'}
+                      {r.status === 'Dikonfirmasi' ? 'Ubah nilai/bonus' : 'Batalkan penolakan'}
                     </button>
                   )}
                 </div>
@@ -296,10 +299,13 @@ function DecisionDialog({
 }) {
   const single = target.reports.length === 1 ? target.reports[0] : null
   const [bonus, setBonus] = useState(single?.status === 'Dikonfirmasi' ? single.bonusPoint : 0)
+  // Nilai laporan (0019): wajib saat konfirmasi; kosong = belum diisi.
+  const [nilai, setNilai] = useState<number | null>(single?.nilai ?? null)
   const [catatan, setCatatan] = useState(single?.catatanPj ?? '')
   const [busy, setBusy] = useState(false)
   const confirming = target.status === 'Dikonfirmasi'
   const reverting = target.status === 'Menunggu'
+  const nilaiMissing = confirming && nilai === null
 
   const title = reverting
     ? 'Kembalikan ke Menunggu?'
@@ -318,7 +324,7 @@ function DecisionDialog({
         reverting
           ? 'Laporan akan kembali menunggu keputusan Anda.'
           : confirming
-            ? 'Bonus point diberikan untuk pekerjaan yang sulit (mis. area sempit, ukuran besar, banyak lapis las). Kosongkan (0) bila pekerjaan biasa.'
+            ? 'Beri nilai 0–100 untuk hasil kerja hari ini; nilai ini dirata-rata menjadi nilai tahapan dan nilai project. Bonus point (opsional) untuk pekerjaan yang sulit.'
             : 'Tulis alasannya supaya karyawan bisa memperbaiki dan mengirim ulang laporannya.'
       }
     >
@@ -326,8 +332,14 @@ function DecisionDialog({
         onSubmit={(e) => {
           e.preventDefault()
           if (!confirming && !reverting && !catatan.trim()) return
+          if (nilaiMissing) return
           setBusy(true)
-          onSubmit({ status: target.status, bonusPoint: confirming ? bonus : 0, catatanPj: catatan })
+          onSubmit({
+            status: target.status,
+            bonusPoint: confirming ? bonus : 0,
+            nilai: confirming ? nilai : null,
+            catatanPj: catatan,
+          })
         }}
         className="space-y-4"
       >
@@ -336,6 +348,10 @@ function DecisionDialog({
             <p className="whitespace-pre-line">{single.pekerjaan}</p>
             <p className="mt-1 text-muted-foreground">Target: {single.target}</p>
           </div>
+        )}
+
+        {confirming && (
+          <ScoreInput value={nilai} onChange={setNilai} multiple={!single} />
         )}
 
         {confirming && (
@@ -393,7 +409,7 @@ function DecisionDialog({
           </button>
           <button
             type="submit"
-            disabled={busy || (!confirming && !reverting && !catatan.trim())}
+            disabled={busy || nilaiMissing || (!confirming && !reverting && !catatan.trim())}
             className={cn(PRIMARY_BUTTON, !confirming && !reverting && 'bg-destructive hover:bg-destructive/90')}
           >
             {reverting ? 'Kembalikan' : confirming ? 'Konfirmasi' : 'Tolak laporan'}

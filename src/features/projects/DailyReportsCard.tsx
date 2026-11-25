@@ -3,10 +3,11 @@ import { useMemo, useState } from 'react'
 import { DataCard } from '@/components/common/DataCard'
 import { useEmployees } from '@/data/repositories/employees'
 import { fetchProjectReports, todayWib, useAsyncData } from '@/data/repositories/dailyReports'
+import { ScoreBadge } from '@/components/common/ScoreBadge'
 import { usePhasesByProject } from '@/data/repositories/phases'
 import type { DailyReport, Project } from '@/data/types'
 import { cn } from '@/lib/cn'
-import { formatDate } from '@/lib/format'
+import { formatDate, formatScore } from '@/lib/format'
 import {
   BonusBadge,
   RangeTabs,
@@ -25,6 +26,7 @@ interface EmployeeSummary {
   menunggu: number
   ditolak: number
   bonus: number
+  totalNilai: number
 }
 
 /**
@@ -65,11 +67,13 @@ export function DailyReportsCard({ project }: { project: Project }) {
         menunggu: 0,
         ditolak: 0,
         bonus: 0,
+        totalNilai: 0,
       }
       s.laporan += 1
       if (r.status === 'Dikonfirmasi') {
         s.dikonfirmasi += 1
         s.bonus += r.bonusPoint
+        s.totalNilai += r.nilai ?? 0
       } else if (r.status === 'Menunggu') s.menunggu += 1
       else s.ditolak += 1
       map.set(r.employeeId, s)
@@ -147,6 +151,7 @@ export function DailyReportsCard({ project }: { project: Project }) {
                 <th className="py-2 pr-3 text-right font-medium">Dikonfirmasi</th>
                 <th className="py-2 pr-3 text-right font-medium">Menunggu</th>
                 <th className="py-2 pr-3 text-right font-medium">Ditolak</th>
+                <th className="py-2 pr-3 text-right font-medium">Rata-rata nilai</th>
                 <th className="py-2 text-right font-medium">Bonus point</th>
               </tr>
             </thead>
@@ -158,6 +163,9 @@ export function DailyReportsCard({ project }: { project: Project }) {
                   <td className="py-2 pr-3 text-right tabular-nums">{s.dikonfirmasi}</td>
                   <td className="py-2 pr-3 text-right tabular-nums">{s.menunggu}</td>
                   <td className="py-2 pr-3 text-right tabular-nums">{s.ditolak}</td>
+                  <td className="py-2 pr-3 text-right font-semibold tabular-nums text-foreground">
+                    {s.dikonfirmasi > 0 ? formatScore(s.totalNilai / s.dikonfirmasi) : '–'}
+                  </td>
                   <td className="py-2 text-right font-semibold tabular-nums text-primary">+{s.bonus}</td>
                 </tr>
               ))}
@@ -168,9 +176,17 @@ export function DailyReportsCard({ project }: { project: Project }) {
         <div className="space-y-5">
           {byPhase.map((g) => (
             <div key={g.id}>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                {g.nama} ({g.items.length})
-              </p>
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  {g.nama} ({g.items.length})
+                </p>
+                {phases.some((p) => p.id === g.id) && (
+                  <ScoreBadge
+                    label="Nilai tahapan"
+                    value={phases.find((p) => p.id === g.id)?.nilai}
+                  />
+                )}
+              </div>
               <div className="space-y-2">
                 {g.items.map((r) => (
                   <div key={r.id} className="rounded-lg border border-border p-3">
@@ -180,6 +196,7 @@ export function DailyReportsCard({ project }: { project: Project }) {
                         <span className="text-xs text-muted-foreground">{formatDate(r.tanggal)}</span>
                       )}
                       <ReportStatusBadge status={r.status} />
+                      {r.status === 'Dikonfirmasi' && <ScoreBadge value={r.nilai} emptyLabel='' />}
                       <BonusBadge value={r.bonusPoint} />
                     </div>
                     <p className="mt-1 whitespace-pre-line text-sm text-foreground">{r.pekerjaan}</p>
