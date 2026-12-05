@@ -25,3 +25,6 @@ dist-ssr
 
 .vercel
 .env*
+
+# Harness QA lokal (bukan bagian app)
+public/__qa/
