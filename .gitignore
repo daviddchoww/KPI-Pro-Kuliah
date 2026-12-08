@@ -28,3 +28,10 @@ dist-ssr
 
 # Harness QA lokal (bukan bagian app)
 public/__qa/
+
+# Catatan pengerjaan lokal (tidak ikut repo)
+KPI-PRO-SPEC.md
+PROGRESS.md
+PROMPT-CLAUDE-CODE.md
+docs/
+components.json

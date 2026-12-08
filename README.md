@@ -168,8 +168,7 @@ supabase/
   test_accounts.sql   akun uji untuk semua role
   qc_roles.sql        uji hak akses 4 role langsung di database
   functions/          Edge Function delete-auth-user
-KPI-PRO-SPEC.md       spesifikasi fitur lengkap
-PROGRESS.md           catatan pengerjaan per sesi
+public/               logo & ikon
 ```
 
 ## 9. Menjalankan secara lokal
